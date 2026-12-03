@@ -4,7 +4,7 @@ import { detectLanguage } from "@/lib/lang";
 
 export interface ClarifyQuestion { id: string; text_en: string; text_ur: string; text_roman: string; options: string[]; options_ur: string[]; options_roman: string[]; }
 export interface Citation { entry_id: string; title: string; act_name: string; section_number: string; provision_label: string; source_name: string; source_url: string; version_date: string; verification_status: string; }
-export interface Answer { summary: string; citations: Citation[]; steps: string[]; documents: string[]; risk: "low" | "medium" | "high"; risk_message: string | null; disclaimer: string; mode: "verified-source" | "llm-grounded"; topic: string | null; caveat?: string; outOfScope?: string; }
+export interface Answer { summary: string; citations: Citation[]; steps: string[]; documents: string[]; risk: "low" | "medium" | "high"; risk_message: string | null; disclaimer: string; mode: "verified-source" | "llm-grounded"; topic: string | null; caveat?: string; outOfScope?: string; llmFailed?: boolean; }
 export interface AskResult { stage: "clarify" | "answer"; questions?: ClarifyQuestion[]; answer?: Answer; retrieval: { entry_id: string; score: number }[]; }
 
 // Picks the string for the active language.
@@ -86,6 +86,21 @@ function pickNonMvp(scored: { entry: CorpusEntry; score: number }[]): CorpusEntr
 
 export interface ByokSettings { key: string; baseUrl: string; model: string; }
 
+// Optional bring-your-own-key LLM summary, grounded only in retrieved
+// entries. Returns null on any failure (bad key, bad URL, network) so the
+// caller falls back to the verified-source summary and flags llmFailed.
+async function llmSummary(byok: ByokSettings, entries: CorpusEntry[], message: string, answers: Record<string, string>, lang: Lang): Promise<string | null> {
+  try {
+    const base = (byok.baseUrl || "https://api.openai.com/v1").replace(/\/$/, "");
+    const grounding = entries.map(e => `[${e.id}] ${e.act_name} — ${e.provision_label} | ${e.source_name} | ${e.source_url}\n${e.summary_en}`).join("\n\n");
+    const resp = await fetch(`${base}/chat/completions`, { method: "POST", signal: AbortSignal.timeout(15000), headers: { "Content-Type": "application/json", Authorization: `Bearer ${byok.key}` }, body: JSON.stringify({ model: byok.model || "gpt-4o-mini", temperature: 0.2, messages: [{ role: "system", content: "You are AdlAI, a legal INFORMATION assistant for Pakistan. Answer ONLY from retrieved sources. Cite provision labels. Never invent section numbers. Plain language. Remind user this is legal information, not legal advice." }, { role: "user", content: `Language: ${lang}\nQuestion: ${message}\nAnswers: ${JSON.stringify(answers)}\n\nRetrieved sources:\n${grounding}\n\nWrite a short plain-language summary (max 180 words) using only these sources.` }] }) });
+    if (!resp.ok) return null;
+    const data: any = await resp.json();
+    const text = data?.choices?.[0]?.message?.content?.trim();
+    return text || null;
+  } catch { return null; }
+}
+
 export async function ask(message: string, language: Lang = "en", answers: Record<string, string> = {}, byok?: ByokSettings | null): Promise<AskResult> {
   const requested: Lang = (["en", "ur", "roman"].includes(language) ? language : "en") as Lang;
   const detected = detectLanguage(message);
@@ -114,12 +129,19 @@ export async function ask(message: string, language: Lang = "en", answers: Recor
     const summary = entries.map(e => summaryFor(e, lang)).join(" ");
     const cat = entries[0].id;
     const high = /peca|mflo|family|guardians|const-art-(9|10|14|199)/.test(cat);
-    return { stage: "answer", retrieval, answer: { summary, citations, steps, documents, risk: high ? "high" : "medium", risk_message: L(lang, "This is legal information from verified provisions, not advice for your case. Complex criminal, family and property matters require a licensed lawyer — see the Help page for legal-aid routes.", "یہ تصدیق شدہ دفعات سے قانونی معلومات ہیں، آپ کے کیس کا مشورہ نہیں۔ پیچیدہ فوجداری، خاندانی اور جائیداد کے معاملات کے لیے لائسنس یافتہ وکیل ضروری ہے — قانونی امداد کے راستوں کے لیے مدد کا صفحہ دیکھیں۔", "Yeh tasdeeq shuda dafaat se qanooni maloomat hain, aap ke case ka mashwara nahi. Pechida fojdari, khandani aur jaidad ke muamlat ke liye licensed wakeel zaroori hai — qanooni imdad ke raston ke liye Help page dekhen."), disclaimer, mode: "verified-source", topic: entries[0].act_name, caveat: L(lang, "Coverage honesty: AdlAI bundles provision entries for major codes/acts and links every citation to its official full text. Where an entry is marked pending, no section number is claimed.", "کوریج کی وضاحت: عدل اے آئی بڑے قوانین/ایکٹس کی دفعات شامل کرتا ہے اور ہر حوالے کو اس کے سرکاری مکمل متن سے جوڑتا ہے۔ جہاں اندراج زیر التوا ہو، وہاں سیکشن نمبر کا دعویٰ نہیں کیا جاتا۔", "Coverage ki wazahat: AdlAI baray qawaneen/Acts ki dafaat shamil karta hai aur har hawalay ko us ke sarkari mukammal matan se jorta hai. Jahan entry pending ho, wahan section number ka dawa nahi kiya jata.") } };
+    const baseAnswer: Answer = { summary, citations, steps, documents, risk: high ? "high" : "medium", risk_message: L(lang, "This is legal information from verified provisions, not advice for your case. Complex criminal, family and property matters require a licensed lawyer — see the Help page for legal-aid routes.", "یہ تصدیق شدہ دفعات سے قانونی معلومات ہیں، آپ کے کیس کا مشورہ نہیں۔ پیچیدہ فوجداری، خاندانی اور جائیداد کے معاملات کے لیے لائسنس یافتہ وکیل ضروری ہے — قانونی امداد کے راستوں کے لیے مدد کا صفحہ دیکھیں۔", "Yeh tasdeeq shuda dafaat se qanooni maloomat hain, aap ke case ka mashwara nahi. Pechida fojdari, khandani aur jaidad ke muamlat ke liye licensed wakeel zaroori hai — qanooni imdad ke raston ke liye Help page dekhen."), disclaimer, mode: "verified-source", topic: entries[0].act_name, caveat: L(lang, "Coverage honesty: AdlAI bundles provision entries for major codes/acts and links every citation to its official full text. Where an entry is marked pending, no section number is claimed.", "کوریج کی وضاحت: عدل اے آئی بڑے قوانین/ایکٹس کی دفعات شامل کرتا ہے اور ہر حوالے کو اس کے سرکاری مکمل متن سے جوڑتا ہے۔ جہاں اندراج زیر التوا ہو، وہاں سیکشن نمبر کا دعویٰ نہیں کیا جاتا۔", "Coverage ki wazahat: AdlAI baray qawaneen/Acts ki dafaat shamil karta hai aur har hawalay ko us ke sarkari mukammal matan se jorta hai. Jahan entry pending ho, wahan section number ka dawa nahi kiya jata.") };
+    if (byok?.key) {
+      const text = await llmSummary(byok, entries, message, answers, lang);
+      if (text) return { stage: "answer", retrieval, answer: { ...baseAnswer, summary: text, mode: "llm-grounded" } };
+      baseAnswer.llmFailed = true;
+    }
+    return { stage: "answer", retrieval, answer: baseAnswer };
   }
   const topic = mvpTopic;
   const questions = QUESTIONS[topic] || [];
-  if (questions.some(q => !answers[q.id]) && Object.keys(answers).length === 0) return { stage: "clarify", questions, retrieval };
-  if ((topic === "eviction" || topic === "unpaid-wages") && !answers["province"]) return { stage: "clarify", questions, retrieval };
+  // Every clarifying question must be answered before a cited answer is
+  // given (matches the UI, which keeps "Get cited answer" disabled).
+  if (questions.some(q => !answers[q.id])) return { stage: "clarify", questions, retrieval };
 
   const entries = pickEntries(topic, answers, scored);
   const citations: Citation[] = entries.map(e => ({ entry_id: e.id, title: e.title, act_name: e.act_name, section_number: e.section_number, provision_label: e.provision_label, source_name: e.source_name, source_url: e.source_url, version_date: e.version_date, verification_status: e.verification_status }));
@@ -134,12 +156,9 @@ export async function ask(message: string, language: Lang = "en", answers: Recor
   const { risk, msg } = riskFor(topic, message, answers, lang);
 
   if (byok?.key) {
-    try {
-      const base = (byok.baseUrl || "https://api.openai.com/v1").replace(/\/$/, "");
-      const grounding = entries.map(e => `[${e.id}] ${e.act_name} — ${e.provision_label} | ${e.source_name} | ${e.source_url}\n${e.summary_en}`).join("\n\n");
-      const resp = await fetch(`${base}/chat/completions`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${byok.key}` }, body: JSON.stringify({ model: byok.model || "gpt-4o-mini", temperature: 0.2, messages: [{ role: "system", content: "You are AdlAI, a legal INFORMATION assistant for Pakistan. Answer ONLY from retrieved sources. Cite provision labels. Never invent section numbers. Plain language. Remind user this is legal information, not legal advice." }, { role: "user", content: `Language: ${lang}\nQuestion: ${message}\nAnswers: ${JSON.stringify(answers)}\n\nRetrieved sources:\n${grounding}\n\nWrite a short plain-language summary (max 180 words) using only these sources.` }] }) });
-      if (resp.ok) { const data: any = await resp.json(); const text = data?.choices?.[0]?.message?.content?.trim(); if (text) return { stage: "answer", retrieval, answer: { summary: text, citations, steps, documents, risk, risk_message: msg, disclaimer, mode: "llm-grounded", topic, caveat } }; }
-    } catch { /* fallback to verified-source mode */ }
+    const text = await llmSummary(byok, entries, message, answers, lang);
+    if (text) return { stage: "answer", retrieval, answer: { summary: text, citations, steps, documents, risk, risk_message: msg, disclaimer, mode: "llm-grounded", topic, caveat } };
+    return { stage: "answer", retrieval, answer: { summary, citations, steps, documents, risk, risk_message: msg, disclaimer, mode: "verified-source", topic, caveat, llmFailed: true } };
   }
   return { stage: "answer", retrieval, answer: { summary, citations, steps, documents, risk, risk_message: msg, disclaimer, mode: "verified-source", topic, caveat } };
 }

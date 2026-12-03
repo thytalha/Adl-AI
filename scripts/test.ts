@@ -60,5 +60,35 @@ check("every entry has Urdu+Roman steps and documents", ALL_ENTRIES.every(e => e
 check("clarify option label lengths match values", Object.values(QUESTIONS).flat().every(q => q.options_ur.length === q.options.length && q.options_roman.length === q.options.length));
 const romanTyped = await ask("Meri salary 2 mahinay se nahi mili, main kya kar sakta hoon?", "en", { province: "Punjab", evidence: "Some", months: "2 months" });
 check("Roman typed with English toggle answers in Roman Urdu", ROMAN_MARKERS.test(romanTyped.answer?.summary || "") && (romanTyped.answer?.disclaimer.includes("Maloomat hai") || false));
+// --- Audit regression checks (persona/chip language, clarify, BYOK, storage, links) ---
+const { CHIPS, PERSONAS } = await import("../src/data/scenarios");
+const { parseStoredArray, parseStoredObject } = await import("../src/lib/storage");
+check("every chip question detects as its labelled language", CHIPS.every(c => detectLanguage(c.q) === c.lang));
+const personaExpect: Record<string, string> = { pEmployee: "wages-", pTenant: "tenancy-", pStudent: "const-art-25", pBusiness: "contract-" };
+for (const p of PERSONAS) {
+  for (const l of ["en", "ur", "roman"] as const) {
+    const top = retrieve(p.q[l], 1)[0];
+    check(`persona ${p.key} (${l}) retrieves ${personaExpect[p.key]}`, top.entry.id.startsWith(personaExpect[p.key]));
+  }
+}
+const personaUr = await ask(PERSONAS[0].q.ur, "ur", { province: "Punjab", evidence: "Some", months: "2 months" });
+check("persona Employee Urdu question answers in Urdu", URDU_RE.test(personaUr.answer?.summary || ""));
+const personaRoman = await ask(PERSONAS[1].q.roman, "roman", { province: "Punjab", notice: "No", agreement: "Neither" });
+check("persona Tenant Roman question answers in Roman Urdu", ROMAN_MARKERS.test(personaRoman.answer?.summary || ""));
+const partial = await ask("My landlord wants to evict me", "en", { notice: "No" });
+check("partial clarify answers stay in clarify stage", partial.stage === "clarify");
+const partialHar = await ask("My boss is harassing me at workplace", "en", { evidence: "Yes" });
+check("partial harassment answers stay in clarify stage", partialHar.stage === "clarify");
+const byokBad = await ask("My employer has not paid my salary for two months.", "en", { province: "Punjab", evidence: "Yes", months: "2 months" }, { key: "bad-key", baseUrl: "http://127.0.0.1:9/v1", model: "x" });
+check("invalid BYOK key falls back with llmFailed flag", byokBad.answer?.mode === "verified-source" && byokBad.answer?.llmFailed === true && (byokBad.answer?.citations.length || 0) > 0);
+const byokBadNonMvp = await ask("What makes a valid contract under the Contract Act?", "en", {}, { key: "bad-key", baseUrl: "http://127.0.0.1:9/v1", model: "x" });
+check("invalid BYOK key on non-MVP topic also flags llmFailed", byokBadNonMvp.answer?.llmFailed === true && (byokBadNonMvp.answer?.citations.length || 0) > 0);
+const blank = await ask("   ", "en", {});
+check("blank question returns no-source answer, no crash", blank.stage === "answer" && (blank.answer?.citations.length || 0) === 0);
+check("parseStoredArray survives corruption", parseStoredArray("{broken").length === 0 && parseStoredArray("{}").length === 0 && parseStoredArray(null).length === 0);
+check("parseStoredObject survives corruption", Object.keys(parseStoredObject("[1,2]")).length === 0 && Object.keys(parseStoredObject("{broken")).length === 0);
+const allUrls = [...ALL_ENTRIES.map(e => e.source_url), ...REGISTRY.map(r => r.url)];
+check("every corpus/registry URL is well-formed http(s)", allUrls.every(u => { try { const x = new URL(u); return x.protocol === "http:" || x.protocol === "https:"; } catch { return false; } }));
+check("no entry URL points at a non-official-looking host", allUrls.every(u => /(gov\.pk|nhsrc\.pk|pta\.org\.pk|pakistanbarcouncil\.org)$/.test(new URL(u).hostname)));
 console.log(`\nTOTAL: ${passed}/${total} passed`);
 if (passed !== total) process.exit(1);

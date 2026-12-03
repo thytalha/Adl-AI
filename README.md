@@ -36,7 +36,9 @@ If classroom internet fails, open `AdlAI_Standalone.html` by double-clicking it 
 
 ## Repository
 
-This is a plain source-code repository: `thytalha/Adl-AI`. It is not connected to any organisation, deployment service or website domain. Run the app locally with `npm install` then `npm run dev` (http://localhost:5173/), or build a static copy with `npm run build` and serve the `dist` folder with any static file server. Deployment can be added later if the team decides to publish a live link.
+This is the source repository `thytalha/Adl-AI`. Run the app locally with `npm install` then `npm run dev` (http://localhost:5173/), or build a static copy with `npm run build` and serve the `dist` folder with any static file server.
+
+GitHub Pages deployment is configured via `.github/workflows/deploy.yml` (builds `dist/` and deploys on every push to `main`). In the repo, Settings → Pages → Source must be **GitHub Actions** — not "Deploy from a branch", which serves the raw Vite template and shows a white screen. Note: the site address follows the account-level Pages domain of the `thytalha` account (mosamcheck.me, set for the separate Weather project), so the project-site address is `mosamcheck.me/Adl-AI/` unless the account domain changes; AdlAI itself sets no custom domain (there is no CNAME file in this repo).
 
 ## Answer modes
 

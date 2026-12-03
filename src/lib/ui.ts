@@ -19,6 +19,8 @@ export interface UiStrings {
   guideHeading: string; docsHeading: string; disclaimerLabel: string;
   helpful: string; notClear: string; thanks: string; download: string; print: string; exportFeedback: string;
   byokTitle: string; byokBody1: string; byokBodyStrong: string; byokBody2: string; apiKey: string; baseUrl: string; model: string; saveBrowser: string; removeKey: string;
+  llmFallbackNote: string; byokSaved: string; byokRemoved: string; byokInvalidUrl: string; voiceError: string;
+  footerAbout: string; footerPrepared: string; footerPrivacy: string;
   recentHeading: string; recentEmpty: string; coverage1: string; coverageLink: string; coverage2: string; noSourceTag: string;
 }
 
@@ -42,6 +44,8 @@ export const UI: Record<Lang, UiStrings> = {
     helpful: "Helpful", notClear: "Not clear", thanks: "Thanks — feedback saved locally for team user-testing.", download: "Download answer (.txt)", print: "Print", exportFeedback: "Export feedback JSON",
     byokTitle: "Optional: use your own LLM key", byokBody1: "Default Verified-source mode needs no key. If you paste an OpenAI-compatible key, it stays in ", byokBodyStrong: "your browser only", byokBody2: " and is used with retrieved sources as grounding. Never commit keys to GitHub.",
     apiKey: "API key", baseUrl: "Base URL", model: "Model", saveBrowser: "Save in browser", removeKey: "Remove key",
+    llmFallbackNote: "Your LLM key could not be used (check the key, base URL and model), so this is the verified-source summary.", byokSaved: "Saved in this browser.", byokRemoved: "Key removed from this browser.", byokInvalidUrl: "Base URL must be a valid https:// address (http://localhost is allowed for local models). Nothing was saved.", voiceError: "Voice input stopped with an error (microphone permission or recognition problem). Please type your question.",
+    footerAbout: "An AI-Based Legal Information Assistant for Ordinary Citizens of Pakistan.", footerPrepared: "Prepared for Ms. Iqra Rafiq, Formal Report Writing, Department of Software Engineering, FAST NUCES. Team: Abdullah Tahir (CEO) · Talha Pasha (CTO) · Eman Fatima · Rabia · Hamna Faisal (Legal & Compliance).", footerPrivacy: "Privacy: no accounts, no server storage. Chat history, feedback, consent and any bring-your-own API key stay in your browser local storage and can be cleared on the Ask page.",
     recentHeading: "Recent questions (this browser only)", recentEmpty: "No questions yet in this browser.", coverage1: "Coverage: Constitution articles, major codes/acts and judiciary guidance — see ", coverageLink: "Laws registry", coverage2: " for exact coverage and pending items.", noSourceTag: "no source"
   },
   ur: {
@@ -63,6 +67,8 @@ export const UI: Record<Lang, UiStrings> = {
     helpful: "مفید", notClear: "واضح نہیں", thanks: "شکریہ — ٹیم کی صارف آزمائش کے لیے رائے مقامی طور پر محفوظ ہو گئی۔", download: "جواب ڈاؤن لوڈ کریں (.txt)", print: "پرنٹ کریں", exportFeedback: "رائے JSON برآمد کریں",
     byokTitle: "اختیاری: اپنی ایل ایل ایم کلید استعمال کریں", byokBody1: "ڈیفالٹ تصدیق شدہ ماخذ موڈ کو کسی کلید کی ضرورت نہیں۔ اگر آپ OpenAI مطابق کلید لگائیں تو وہ ", byokBodyStrong: "صرف آپ کے براؤزر میں", byokBody2: " رہتی ہے اور تلاش شدہ ماخذ کی بنیاد پر استعمال ہوتی ہے۔ کلیدیں کبھی GitHub پر نہ بھیجیں۔",
     apiKey: "API کلید", baseUrl: "بنیادی URL", model: "ماڈل", saveBrowser: "براؤزر میں محفوظ کریں", removeKey: "کلید ہٹائیں",
+    llmFallbackNote: "آپ کی ایل ایل ایم کلید استعمال نہیں ہو سکی (کلید، بنیادی URL اور ماڈل جانچیں)، اس لیے یہ تصدیق شدہ ماخذ کا خلاصہ ہے۔", byokSaved: "اس براؤزر میں محفوظ ہو گئی۔", byokRemoved: "کلید اس براؤزر سے ہٹا دی گئی۔", byokInvalidUrl: "بنیادی URL درست https:// پتہ ہونا چاہیے (مقامی ماڈلز کے لیے http://localhost جائز ہے)۔ کچھ محفوظ نہیں ہوا۔", voiceError: "آواز سے لکھنا خرابی کے ساتھ رک گیا (مائیکروفون کی اجازت یا شناخت کا مسئلہ)۔ براہ کرم اپنا سوال لکھیں۔",
+    footerAbout: "پاکستان کے عام شہریوں کے لیے مصنوعی ذہانت پر مبنی قانونی معلومات کا معاون۔", footerPrepared: "محترمہ اقراء رفیق، رسمی رپورٹ تحریر، شعبہ سافٹ ویئر انجینئرنگ، فاسٹ NUCES کے لیے تیار کردہ۔ ٹیم: عبداللہ طاہر (سی ای او) · طلحہ پاشا (سی ٹی او) · ایمان فاطمہ · رابعہ · حمنہ فیصل (قانونی و تعمیل)۔", footerPrivacy: "رازداری: کوئی اکاؤنٹ نہیں، سرور پر کوئی ذخیرہ نہیں۔ گفتگو کی تاریخ، رائے، رضامندی اور آپ کی API کلید آپ کے براؤزر میں رہتی ہے اور پوچھیں صفحے پر صاف کی جا سکتی ہے۔",
     recentHeading: "حالیہ سوالات (صرف اس براؤزر میں)", recentEmpty: "اس براؤزر میں ابھی کوئی سوال نہیں۔", coverage1: "کوریج: آئین کے آرٹیکلز، بڑے قوانین/ایکٹس اور عدلیہ کی رہنمائی — درست کوریج اور زیر التوا اشیاء کے لیے ", coverageLink: "قوانین کی رجسٹری", coverage2: " دیکھیں۔", noSourceTag: "کوئی ماخذ نہیں"
   },
   roman: {
@@ -84,6 +90,8 @@ export const UI: Record<Lang, UiStrings> = {
     helpful: "Mufeed", notClear: "Wazeh nahi", thanks: "Shukriya — team ki user testing ke liye raaye maqami tor par mehfooz ho gayi.", download: "Jawab download karen (.txt)", print: "Print karen", exportFeedback: "Raaye JSON baramad karen",
     byokTitle: "Ikhtiyari: apni LLM key istemal karen", byokBody1: "Default tasdeeq shuda makhaz mode ko kisi key ki zaroorat nahi. Agar aap OpenAI mutabiq key lagayen to woh ", byokBodyStrong: "sirf aap ke browser mein", byokBody2: " rehti hai aur talash shuda makhaz ki bunyad par istemal hoti hai. Keys kabhi GitHub par na bhejen.",
     apiKey: "API key", baseUrl: "Base URL", model: "Model", saveBrowser: "Browser mein mehfooz karen", removeKey: "Key hatayen",
+    llmFallbackNote: "Aap ki LLM key istemal nahi ho saki (key, base URL aur model janchen), is liye yeh tasdeeq shuda makhaz ka khulasa hai.", byokSaved: "Is browser mein mehfooz ho gayi.", byokRemoved: "Key is browser se hata di gayi.", byokInvalidUrl: "Base URL durust https:// pata hona chahiye (maqami models ke liye http://localhost jaiz hai). Kuch mehfooz nahi hua.", voiceError: "Awaz se likhna kharabi ke saath ruk gaya (microphone ki ijazat ya recognition ka masla). Barah-e-karam apna sawal likhen.",
+    footerAbout: "Pakistan ke aam shehriyon ke liye AI par mabni qanooni maloomat ka muawin.", footerPrepared: "Ms. Iqra Rafiq, Formal Report Writing, Department of Software Engineering, FAST NUCES ke liye tayyar karda. Team: Abdullah Tahir (CEO) · Talha Pasha (CTO) · Eman Fatima · Rabia · Hamna Faisal (Legal & Compliance).", footerPrivacy: "Razdari: koi account nahi, server par koi zakheera nahi. Guftagu ki history, raaye, razamandi aur aap ki API key aap ke browser mein rehti hai aur Ask page par saaf ki ja sakti hai.",
     recentHeading: "Haliya sawalat (sirf is browser mein)", recentEmpty: "Is browser mein abhi koi sawal nahi.", coverage1: "Coverage: Aaeen ke Articles, baray qawaneen/Acts aur adliya ki rehnumai — durust coverage aur pending ashya ke liye ", coverageLink: "Qawaneen ki registry", coverage2: " dekhen.", noSourceTag: "koi makhaz nahi"
   }
 };

@@ -10,3 +10,12 @@ export function storeSet(key: string, value: string): void {
 export function storeRemove(key: string): void {
   try { localStorage.removeItem(key); } catch { /* storage unavailable */ }
 }
+
+// Corrupted or hand-edited storage must never crash the app: any parse
+// failure or wrong shape falls back to an empty value.
+export function parseStoredArray(raw: string | null): any[] {
+  try { const v = JSON.parse(raw || "[]"); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+export function parseStoredObject(raw: string | null): Record<string, any> {
+  try { const v = JSON.parse(raw || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; }
+}

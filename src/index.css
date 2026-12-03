@@ -12,5 +12,11 @@ h1,h2,h3,.serif { font-family: Georgia, "Times New Roman", serif; }
 .btn-gold { background: #C19A3A; color: #143628; font-weight: 700; border-radius: .75rem; padding: .7rem 1.2rem; }
 .chip { border: 1px solid #1E4D3A; color: #1E4D3A; border-radius: 999px; padding: .45rem .9rem; font-weight: 600; background:#fff; }
 .chip:hover { background: #EEF3EF; }
-.large-text { font-size: 118%; }
-@media print { header, footer, .no-print { display: none !important; } body { background: #fff; } }
+html.large-text { font-size: 118%; }
+@media print {
+  header, footer, .no-print { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; }
+  main { padding: 0 !important; }
+  a { color: #143628; }
+}

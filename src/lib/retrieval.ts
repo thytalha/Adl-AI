@@ -12,7 +12,7 @@ const SYNONYMS: Record<string, string[]> = {
   tankhah: ["wages","salary"], tankhwaah: ["wages","salary"], tankhaah: ["wages","salary"], ujrat: ["wages"], katauti: ["deduction","wages"],
   // rent / eviction
   "کرایہ دار": ["tenant","rent"], "مالک مکان": ["landlord","rent"], "بے دخلی": ["eviction"], "نوٹس": ["notice"],
-  malik: ["landlord"], "malik makaan": ["landlord","rent"], be: ["eviction"], bedakhli: ["eviction"],
+  malik: ["landlord"], "malik makaan": ["landlord","rent"], bedakhli: ["eviction"],
   // cyber
   "تصویر": ["photo","cyber","stalking"], "پیچھا": ["stalking","cyber"], "آن لائن": ["online","cyber"], "اجازت": ["consent","cyber"], "دھمکی": ["threat","intimidation"], "بدنام": ["defamation","stalking","cyber"], "سائبر": ["cyber"], "موبائل": ["phone","cyber"],
   tasveer: ["photo","cyber","stalking"], peecha: ["stalking","cyber"], online: ["online","cyber"], ijazat: ["consent","cyber"], badnam: ["defamation","stalking"], dhamki: ["threat","intimidation"], photo: ["photo","cyber"],
@@ -25,6 +25,9 @@ const SYNONYMS: Record<string, string[]> = {
   // property / contract / civil
   "جائیداد": ["property","ownership"], "قبضہ": ["possession","property"], "معاہدہ": ["contract","agreement","muahida"], "عدالت": ["court"], "اپیل": ["appeal"], "ڈگری": ["decree"], "فیصلہ": ["decree","faisla"],
   jaidad: ["property","ownership"], qabza: ["possession","property"], muahida: ["contract","muahida"], adalat: ["court"], appeal: ["appeal"], faisla: ["decree","faisla"], notice: ["notice"],
+  // constitution
+  "آرٹیکل": ["article"], "برابری": ["equality","barabar"], "آئین": ["constitution"], "حقوق": ["rights","equality"], "کنٹریکٹ": ["contract"],
+  barabari: ["equality","barabar"], aaeen: ["constitution"], huqooq: ["rights","equality"],
   // crime / consumer
   "دھوکہ": ["cheating","fraud","dhoka"], "چوری": ["theft","chori"], "صارف": ["consumer"], "خراب": ["defective","kharab","consumer"], "رقم واپس": ["refund","consumer"], "مار پیٹ": ["hurt","assault"], "زخم": ["hurt","injury"],
   dhoka: ["cheating","fraud","dhoka"], chori: ["theft","chori"], kharab: ["defective","kharab","consumer"], refund: ["refund","consumer"], scam: ["cheating","fraud"]

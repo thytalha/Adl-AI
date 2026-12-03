@@ -14,9 +14,11 @@ const EXTRA = [
 ];
 export default function Glossary() {
   const [q, setQ] = useState(""); const all = [...GLOSSARY, ...EXTRA];
-  const list = all.filter(g => (g.term + g.en).toLowerCase().includes(q.toLowerCase()));
+  const list = all.filter(g => (g.term + " " + g.en + " " + g.ur + " " + g.roman).toLowerCase().includes(q.toLowerCase()));
   return <div><p className="kicker">Language handling · Report §3.2.2</p><h1 className="text-3xl font-bold text-forest-800">Legal glossary</h1>
   <p className="mt-2">Plain meanings in English, Urdu and Roman Urdu. Dotted-underlined terms in chat answers show these meanings on hover/tap.</p>
   <input aria-label="Search glossary" className="border rounded-lg p-2 w-full mt-4" placeholder="Search FIR, bail, notice, writ…" value={q} onChange={e => setQ(e.target.value)} />
-  <div className="grid md:grid-cols-2 gap-3 mt-4">{list.map(g => <article key={g.term} className="card p-4"><h3 className="font-bold serif text-lg">{g.term}</h3><p className="mt-1">{g.en}</p><p className="mt-1 rtl text-right">{g.ur}</p><p className="mt-1 text-sm text-gray-700">{g.roman}</p></article>)}</div></div>;
+  <p className="text-sm mt-2">{list.length} terms shown</p>
+  {list.length === 0 ? <p className="text-sm mt-2">No glossary term matches “{q}”. Try FIR, bail, notice or writ.</p> :
+  <div className="grid md:grid-cols-2 gap-3 mt-3">{list.map(g => <article key={g.term} className="card p-4"><h3 className="font-bold serif text-lg">{g.term}</h3><p className="mt-1" dir="ltr">{g.en}</p><p className="mt-1 rtl text-right">{g.ur}</p><p className="mt-1 text-sm text-gray-700" dir="ltr">{g.roman}</p></article>)}</div>}</div>;
 }
