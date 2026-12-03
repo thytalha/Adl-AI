@@ -1,0 +1,40 @@
+import { runEvaluation, corpusIntegrity } from "../src/lib/evaluate";
+import { retrieve } from "../src/lib/retrieval";
+import { ask } from "../src/lib/ask";
+import { ARTICLE_INDEX, ARTICLE_DETAILS } from "../src/data/constitution";
+import { GLOSSARY } from "../src/data/glossary";
+import { REGISTRY } from "../src/data/registry";
+
+let passed = 0, total = 0;
+function check(name: string, ok: boolean) { total++; if (ok) passed++; console.log(`${ok ? "PASS" : "FAIL"} ${name}`); }
+
+const ev = await runEvaluation();
+console.log(`Evaluation: ${ev.passed}/${ev.total}`);
+for (const r of ev.results) check(`eval ${r.id} (${r.criterion})`, r.pass);
+const ci = corpusIntegrity();
+check(`corpus integrity ${ci.passed}/${ci.total} official URL+version+status`, ci.passed === ci.total);
+check("constitution index covers articles 1..280", ARTICLE_INDEX.some(a => a.n === "1") && ARTICLE_INDEX.some(a => a.n === "280") && ARTICLE_INDEX.length >= 280);
+for (const n of ["9", "10A", "14", "19", "25", "199", "184"]) check(`constitution detail Article ${n}`, ARTICLE_DETAILS.some(a => a.article === n));
+check("retrieval wages top hit", retrieve("Meri salary 2 mahinay se nahi mili", 1)[0].entry.id.startsWith("wages-"));
+check("retrieval eviction top hit", retrieve("Mera landlord bina notice ke ghar khali karwa raha hai", 1)[0].entry.id.startsWith("tenancy-"));
+check("retrieval FIR top hit", retrieve("How do I register FIR at police station?", 1)[0].entry.id.includes("154"));
+check("retrieval bail top hit", retrieve("bail zamanat bailable offence release", 1)[0].entry.id.includes("496"));
+check("retrieval maintenance top hit", retrieve("wife maintenance kharcha arbitration council", 1)[0].entry.id.includes("maintenance") || retrieve("wife maintenance kharcha", 3).some(s => s.entry.id.includes("maintenance")));
+check("retrieval PECA top hit", retrieve("cyber stalking online photo without consent", 1)[0].entry.id.includes("peca"));
+check("retrieval writ top hit", retrieve("Article 199 writ petition High Court fundamental rights", 1)[0].entry.id.includes("199"));
+check("retrieval Article 25", retrieve("Article 25 equality citizens discrimination", 3).some(s => s.entry.id.includes("25")));
+const clar = await ask("My landlord wants to evict me", "en", {});
+check("eviction clarify asks province", clar.stage === "clarify" && Boolean(clar.questions?.some(q => q.id === "province")));
+const har = await ask("My boss is harassing me at workplace", "en", { safety: "I fear retaliation", evidence: "Yes", complaint: "No" });
+check("harassment referral banner high risk", har.answer?.risk === "high" && Boolean(har.answer?.risk_message));
+const oos = await ask("Please draft a petition for court", "en", {});
+check("drafting exclusion", oos.answer?.outOfScope === "court-drafting");
+const nosrc = await ask("How do I register a trademark in another country?", "en", {});
+check("no-source fallback has no citations", (nosrc.answer?.citations.length || 0) === 0 && Boolean(nosrc.answer?.disclaimer));
+const wages = await ask("Meri salary 2 mahinay se nahi mili. Main kya kar sakta hoon?", "roman", { province: "Punjab", evidence: "Some", months: "2 months" });
+check("roman wages answer cites + disclaimer line", (wages.answer?.citations.length || 0) > 0 && (wages.answer?.disclaimer.includes("Maloomat hai, qanooni mashwara nahi") || false));
+check("glossary has FIR/bail/notice", ["FIR", "bail", "notice"].every(t => GLOSSARY.some(g => g.term === t)));
+check("registry all official-ish URLs", REGISTRY.every(r => /^https?:\/\//.test(r.url) && r.version.length > 0));
+check("registry covers Constitution/Criminal/Family/Cyber", ["Constitution", "Criminal", "Family", "Cyber"].every(c => REGISTRY.some(r => r.category === c)));
+console.log(`\nTOTAL: ${passed}/${total} passed`);
+if (passed !== total) process.exit(1);

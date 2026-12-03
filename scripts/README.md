@@ -1,0 +1,2 @@
+# Corpus build scripts
+The corpus in src/data/*.ts was compiled manually from official sources on 2026-12-03 (see CORPUS.md for the source list and pipeline: official URL -> provision chunk -> entry). To update an entry: open its source_url, verify the section text, edit the entry, set version_date to the amendment/access date, then run npm test (corpus integrity + evaluation must stay green) and record Hamna's decision on the Review page.
