@@ -1,6 +1,8 @@
 import { runEvaluation, corpusIntegrity } from "../src/lib/evaluate";
 import { retrieve } from "../src/lib/retrieval";
-import { ask } from "../src/lib/ask";
+import { ask, QUESTIONS } from "../src/lib/ask";
+import { detectLanguage } from "../src/lib/lang";
+import { ALL_ENTRIES } from "../src/data/allEntries";
 import { ARTICLE_INDEX, ARTICLE_DETAILS } from "../src/data/constitution";
 import { GLOSSARY } from "../src/data/glossary";
 import { REGISTRY } from "../src/data/registry";
@@ -36,5 +38,27 @@ check("roman wages answer cites + disclaimer line", (wages.answer?.citations.len
 check("glossary has FIR/bail/notice", ["FIR", "bail", "notice"].every(t => GLOSSARY.some(g => g.term === t)));
 check("registry all official-ish URLs", REGISTRY.every(r => /^https?:\/\//.test(r.url) && r.version.length > 0));
 check("registry covers Constitution/Criminal/Family/Cyber", ["Constitution", "Criminal", "Family", "Cyber"].every(c => REGISTRY.some(r => r.category === c)));
+// --- Language system checks ---
+const URDU_RE = /[\u0600-\u06FF]/;
+const ROMAN_MARKERS = /\b(hai|hain|mein|nahi|aur|kar|sakta|sakti|mera|meri|mujhe|chahiye)\b/i;
+check("detectLanguage Urdu script -> ur", detectLanguage("میری تنخواہ دو مہینے سے نہیں ملی") === "ur");
+check("detectLanguage Roman Urdu -> roman", detectLanguage("Meri salary 2 mahinay se nahi mili, main kya kar sakta hoon?") === "roman");
+check("detectLanguage English -> en", detectLanguage("My employer has not paid my salary for two months.") === "en");
+check("Urdu cyber query retrieves peca entry", retrieve("کوئی آن لائن میری تصویر اجازت کے بغیر پوسٹ کر رہا ہے اور پیچھا کر رہا ہے", 1)[0].entry.id.startsWith("peca-"));
+const contract = await ask("Mera muahida toota hai, dusri party ne contract ki shart nahi mani, main kya kar sakta hoon?", "roman", {});
+check("Roman contract answer is Roman Urdu", ROMAN_MARKERS.test(contract.answer?.summary || ""));
+check("Roman contract steps have no wages text", !/ujrat|wages/i.test((contract.answer?.steps || []).join(" ")));
+const urEvict = await ask("میرا مالک مکان بغیر نوٹس کے گھر خالی کروا رہا ہے", "ur", { province: "Punjab", notice: "No", agreement: "Neither" });
+check("Urdu eviction risk message is Urdu script", URDU_RE.test(urEvict.answer?.risk_message || ""));
+const romanOutcome = await ask("Mujhe batao kya main apna case jeet sakta hoon, natija predict karo", "en", {});
+check("Roman outcome-prediction guidance is Roman Urdu", romanOutcome.answer?.outOfScope === "outcome-prediction" && ROMAN_MARKERS.test(romanOutcome.answer?.summary || ""));
+const urNoSrc = await ask("مچھلی پکڑنے کا جال کہاں ملے گا", "ur", {});
+check("Urdu no-source steps are Urdu script", (urNoSrc.answer?.citations.length || 0) === 0 && URDU_RE.test((urNoSrc.answer?.steps || []).join(" ")));
+check("every entry summary_ur contains Urdu script", ALL_ENTRIES.every(e => URDU_RE.test(e.summary_ur)));
+check("every entry summary_roman differs from English", ALL_ENTRIES.every(e => e.summary_roman !== e.summary_en && e.summary_roman.length > 0));
+check("every entry has Urdu+Roman steps and documents", ALL_ENTRIES.every(e => e.steps_ur.length === e.steps_en.length && e.steps_roman.length === e.steps_en.length && e.documents_ur.length === e.documents_en.length && e.documents_roman.length === e.documents_en.length));
+check("clarify option label lengths match values", Object.values(QUESTIONS).flat().every(q => q.options_ur.length === q.options.length && q.options_roman.length === q.options.length));
+const romanTyped = await ask("Meri salary 2 mahinay se nahi mili, main kya kar sakta hoon?", "en", { province: "Punjab", evidence: "Some", months: "2 months" });
+check("Roman typed with English toggle answers in Roman Urdu", ROMAN_MARKERS.test(romanTyped.answer?.summary || "") && (romanTyped.answer?.disclaimer.includes("Maloomat hai") || false));
 console.log(`\nTOTAL: ${passed}/${total} passed`);
 if (passed !== total) process.exit(1);
