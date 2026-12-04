@@ -112,6 +112,21 @@ check("kick out retrieves tenancy", retrieve("my landlord wants to kick me out o
 check("job notice period does not retrieve tenancy", !retrieve("I want to leave my job, what notice period applies", 1)[0].entry.id.startsWith("tenancy-"));
 check("illegal occupation retrieves specific relief", retrieve("I am the owner of a property and someone has occupied it illegally", 1)[0].entry.id === "specific-relief-s42");
 check("construction possession retrieves injunction", retrieve("building construction is blocking my house possession", 1)[0].entry.id === "cpc-order39-injunction");
+// --- Self-written everyday complaints across all three MVP topics ---
+for (const [q, topic] of [
+  ["my boss is not giving me my salary", "wages-"], ["boss ne salary nahi di", "wages-"],
+  ["factory owner is not giving wages to workers", "wages-"], ["my employer cut my salary without telling me", "wages-"],
+  ["my senior keeps sending me bad messages", "harassment-"], ["a coworker touches me in office", "harassment-"],
+  ["my manager makes comments about my body", "harassment-"], ["colleague sends me dirty jokes on whatsapp", "harassment-"],
+  ["owner increased my rent suddenly", "tenancy-"], ["landlord is not returning my security deposit", "tenancy-"],
+  ["my landlord locked my room while I was out", "tenancy-"],
+] as const) check(`self-written "${q.slice(0, 32)}…" → ${topic}`, retrieve(q, 1)[0].entry.id.startsWith(topic));
+{
+  const r = await ask("my boss is not giving me my salary", "en", {}, null);
+  check("boss salary complaint asks wages clarify", r.stage === "clarify" && r.retrieval[0].entry_id.startsWith("wages-"));
+  const r2 = await ask("someone at work is blackmailing me with my photos", "en", {}, null);
+  check("photo blackmail gets cited cyber answer", r2.stage === "answer" && !!r2.answer && r2.answer.citations.some(c => c.entry_id.startsWith("peca-")));
+}
 {
   const r = await ask("my owner is asking to evacuate the building", "en", {}, null);
   check("owner evacuate asks clarify questions", r.stage === "clarify" && (r.questions?.length || 0) > 0);

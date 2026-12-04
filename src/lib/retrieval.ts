@@ -1,12 +1,20 @@
 import { CorpusEntry } from "@/data/corpus";
 import { ALL_ENTRIES as CORPUS } from "@/data/allEntries";
 const SYNONYMS: Record<string, string[]> = {
-  salary: ["wages"], tankhwa: ["wages","salary"], tankha: ["wages"], mahinay: ["wages","month"], mahina: ["month"], mahinon: ["month"],
+  salary: ["wages","unpaid"], tankhwa: ["wages","salary"], tankha: ["wages"], mahinay: ["wages","month"], mahina: ["month"], mahinon: ["month"],
   mili: ["wages"], "تنخواہ": ["wages","salary"], "مہینے": ["month"],
   kiraya: ["rent"], kirayadar: ["tenant"], makaan: ["rent"], ghar: ["rent","eviction"], nikala: ["eviction"], khali: ["eviction"], karwa: ["eviction"], bina: ["notice"],
   landlord: ["rent","eviction"], evict: ["eviction"], evicted: ["eviction"], "کرایہ": ["rent"], "مکان": ["rent"], "دخلی": ["eviction"],
   haras: ["harassment"], harasan: ["harassment"], harasani: ["harassment"], tang: ["harassment"], pareshan: ["harassment"], "ہراسانی": ["harassment"],
-  boss: ["harassment","workplace"], office: ["workplace"], naukri: ["wages"], nokri: ["wages"], paisay: ["wages"], payment: ["wages"], unpaid: ["wages"],
+  office: ["workplace"], naukri: ["wages"], nokri: ["wages"], paisay: ["wages"], payment: ["wages"], unpaid: ["wages"],
+  // everyday wages wording (employer/factory/workers, not-paid phrasings)
+  employer: ["wages","workplace"], employee: ["wages"], factory: ["wages","mazdoor","workplace"], worker: ["wages","mazdoor"], workers: ["wages","mazdoor"], mazdoor: ["wages"],
+  "factory owner": ["wages","mazdoor"], "not paid": ["wages"], "not paying": ["wages"], "salary nahi": ["wages"], "tankhwa rok": ["wages"], rok: ["wages"],
+  // everyday harassment wording (touching/comments/jokes/messages at work)
+  coworker: ["workplace","harassment"], colleague: ["workplace","harassment"], manager: ["workplace","harassment"], senior: ["workplace","harassment"],
+  touches: ["harassment"], touching: ["harassment"], touched: ["harassment"], comments: ["harassment"], body: ["harassment"],
+  "dirty jokes": ["harassment"], "bad messages": ["harassment"], jokes: ["harassment"], whatsapp: ["online"],
+  blackmail: ["stalking","cyber"], blackmailing: ["stalking","cyber"], blackmailed: ["stalking","cyber"],
   shikayat: ["complaint","harassment"], mohtasib: ["ombudsperson"], committee: ["inquiry"],
   // wages variants
   tankhah: ["wages","salary"], tankhwaah: ["wages","salary"], tankhaah: ["wages","salary"], ujrat: ["wages"], katauti: ["deduction","wages"],
