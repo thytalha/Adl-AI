@@ -1,10 +1,21 @@
-# AdlAI — Apna Haq, Apni Zabaan Mein
+# AdlAI
 
-AI legal **information** assistant for ordinary citizens of Pakistan. Ask in English, Urdu or Roman Urdu → AdlAI clarifies → answers in plain language with the exact provision cited → guides the next step. MVP core: **unpaid wages, eviction, harassment** — plus the full official-source corpus, Constitution explorer, judiciary router, glossary, research and evaluation layers from the team report.
+### An AI-Based Legal Information Assistant for Ordinary Citizens of Pakistan
+*Apna Haq, Apni Zabaan Mein*
 
-Team: Abdullah Tahir (CEO), Talha Pasha (CTO), Eman Fatima (Marketing), Rabia (HR), Hamna Faisal (Legal & Compliance). Prepared for Ms. Iqra Rafiq, Formal Report Writing, FAST NUCES.
+**Live demo:** https://thytalha.github.io/Adl-AI/
 
-> AdlAI gives legal information, not legal advice. Maloomat hai, qanooni mashwara nahi.
+AdlAI helps ordinary citizens understand their legal rights in simple language. Ask a question in English, Urdu, or Roman Urdu, answer a few clarifying questions, and receive a plain-language explanation with citations from verified Pakistani law — plus practical next steps, documents needed, and lawyer referral for high-risk cases.
+
+**Workflow:** Ask → Clarify → Answer → Act  
+**MVP topics:** Unpaid wages, eviction, and harassment  
+**Built with:** React, TypeScript, and Vite, using retrieval over a verified, section-wise Pakistani law knowledge base
+
+> AdlAI provides legal information, not legal advice. *Maloomat hai, qanooni mashwara nahi.*
+
+Built as our Technical and Business Writing (TBW) formal report project — Group 3, BSE-5A, FAST NUCES Lahore. Prepared for Ms. Iqra Rafiq, Course Instructor.
+
+**Team:** Abdullah Tahir (CEO), Talha Pasha (CTO), Eman Fatima (Marketing), Rabia (HR), Hamna Faisal (Legal & Compliance)
 
 ## Run locally (Windows or Linux)
 
@@ -30,15 +41,9 @@ npm run build
 npm run preview
 ```
 
-## Offline / classroom fallback demo (tested)
+## Offline / classroom fallback demo
 
 If classroom internet fails, open `AdlAI_Standalone.html` by double-clicking it — the whole app and corpus are inside that one file, so no server or network is needed. (Alternative: `npm run build` then `npm run preview` → http://localhost:4173.) Demo from there (same steps as DEMO_SCRIPT.md).
-
-## Repository
-
-This is the source repository `thytalha/Adl-AI`. Run the app locally with `npm install` then `npm run dev` (http://localhost:5173/), or build a static copy with `npm run build` and serve the `dist` folder with any static file server.
-
-GitHub Pages deployment is configured via `.github/workflows/deploy.yml` (builds `dist/` and deploys on every push to `main`). In the repo, Settings → Pages → Source must be **GitHub Actions** — not "Deploy from a branch", which serves the raw Vite template and shows a white screen. Note: the site address follows the account-level Pages domain of the `thytalha` account (mosamcheck.me, set for the separate Weather project), so the project-site address is `mosamcheck.me/Adl-AI/` unless the account domain changes; AdlAI itself sets no custom domain (there is no CNAME file in this repo).
 
 ## Answer modes
 
@@ -54,4 +59,16 @@ GitHub Pages deployment is configured via `.github/workflows/deploy.yml` (builds
 - Review: Hamna's verification table + in-browser 5-criteria evaluation (20 cases).
 - Glossary, Help (legal aid routes), Plans (freemium), Research (report §§1–2), About (team, roadmap, limitations).
 
-Docs: ARCHITECTURE.md (design + report-coverage table), CORPUS.md (sources & verification), EVALUATION.md (test set & results), THEME.md (slide-matched design tokens), DEMO_SCRIPT.md (2-minute demo for class).
+## Documentation
+
+- ARCHITECTURE.md — design + report-coverage table
+- CORPUS.md — sources & verification
+- EVALUATION.md — test set & results
+- THEME.md — slide-matched design tokens
+- DEMO_SCRIPT.md — 2-minute demo for class
+
+## Deployment
+
+This is the source repository `thytalha/Adl-AI`. GitHub Pages deployment is configured via `.github/workflows/deploy.yml` (builds `dist/` and deploys on every push to `main`). In the repo, Settings → Pages → Source must be **GitHub Actions** — not "Deploy from a branch", which serves the raw Vite template and shows a white screen.
+
+Live site: https://thytalha.github.io/Adl-AI/
