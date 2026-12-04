@@ -15,7 +15,12 @@ AdlAI helps ordinary citizens understand their legal rights in simple language. 
 
 Built as our Technical and Business Writing (TBW) formal report project — Group 3, BSE-5A, FAST NUCES Lahore. Prepared for Ms. Iqra Rafiq, Course Instructor.
 
-**Team:** Abdullah Tahir (CEO), Talha Pasha (CTO), Eman Fatima (Marketing), Rabia (HR), Hamna Faisal (Legal & Compliance)
+**Team:**
+- Abdullah Tahir (CEO)
+- Talha Pasha (CTO)
+- Eman Fatima (Marketing)
+- Rabia (HR)
+- Hamna Faisal (Legal & Compliance)
 
 ## Run locally (Windows or Linux)
 
