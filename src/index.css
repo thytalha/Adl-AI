@@ -13,10 +13,53 @@ h1,h2,h3,.serif { font-family: Georgia, "Times New Roman", serif; }
 .chip { border: 1px solid #1E4D3A; color: #1E4D3A; border-radius: 999px; padding: .45rem .9rem; font-weight: 600; background:#fff; }
 .chip:hover { background: #EEF3EF; }
 html.large-text { font-size: 118%; }
+/* Print-only blocks (citizen handout) never show on screen. */
+.print-only { display: none !important; }
+.qr-img { background: #fff; }
+@page { size: A4; margin: 10mm; }
 @media print {
   header, footer, .no-print { display: none !important; }
   body { background: #fff; }
   .card { box-shadow: none; }
-  main { padding: 0 !important; }
+  main { padding: 0 !important; max-width: none !important; }
   a { color: #143628; }
+  .print-only { display: block !important; }
+  /* --- Citizen handout: compact one-page A4 sheet --- */
+  .handout { font-size: 9pt; line-height: 1.22; color: #1F2421; }
+  .handout p { margin: 2pt 0; }
+  .handout-head { border-bottom: 2pt solid #1E4D3A; padding-bottom: 4pt; margin-bottom: 5pt; }
+  .handout-brand { font-size: 16pt; font-weight: 700; color: #1E4D3A; margin: 0; }
+  .handout-tagline { font-style: italic; color: #A9822F; margin: 0; }
+  .handout-title { font-size: 9pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin: 1pt 0 0; }
+  .handout-h { font-size: 10.5pt; font-weight: 700; color: #1E4D3A; margin: 5pt 0 2pt; }
+  .handout-q { font-weight: 600; }
+  .handout-cites { margin: 0; padding-inline-start: 12pt; font-size: 8.5pt; }
+  .handout-cites li { margin-bottom: 1.5pt; }
+  .handout-risk { border: 1pt solid #A9822F; padding: 3pt 5pt; }
+  .handout-steps { margin: 0; padding-inline-start: 14pt; }
+  .handout-steps li { margin-bottom: 1pt; }
+  .handout-docs { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 18pt; }
+  .handout-docs li { margin-bottom: 1pt; break-inside: avoid; }
+  .handout-disclaimer { font-size: 7.5pt; border-top: 1pt solid #DCE6DE; padding-top: 3pt; margin-top: 5pt; }
+  .handout-foot { display: flex; gap: 10pt; align-items: center; border-top: 2pt solid #1E4D3A; margin-top: 5pt; padding-top: 4pt; }
+  .handout-foot .qr-img { width: 54pt; height: 54pt; }
+  /* --- Evaluation evidence sheet: compact one-page A4 sheet --- */
+  .eval-section { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+  .eval-sheet { font-size: 7pt; line-height: 1.12; color: #1F2421; border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+  .eval-sheet p { margin: 0; }
+  .eval-sheet > p:first-child { font-size: 12pt !important; display: inline; }
+  .eval-sheet > p:nth-child(2) { display: inline; margin-inline-start: 6pt; }
+  .eval-sheet h3 { font-size: 10pt; color: #1E4D3A; margin: 1pt 0; }
+  .eval-sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 7pt !important; line-height: 1.12 !important; }
+  .eval-sheet th, .eval-sheet td { border: .5pt solid #B9C9BD; padding: 1pt 2pt !important; vertical-align: top; overflow-wrap: break-word; font-size: 7pt !important; line-height: 1.12 !important; }
+  .eval-sheet .eval-criteria td span { font-size: 6.8pt !important; }
+  .eval-sheet thead { display: table-header-group; }
+  .eval-sheet tr { page-break-inside: avoid; }
+  .eval-sheet .eval-criteria th:first-child, .eval-sheet .eval-criteria td:first-child { width: 82%; }
+  .eval-sheet .eval-scenarios th:nth-child(1), .eval-sheet .eval-scenarios td:nth-child(1) { width: 11%; }
+  .eval-sheet .eval-scenarios th:nth-child(2), .eval-sheet .eval-scenarios td:nth-child(2) { width: 15%; }
+  .eval-sheet .eval-scenarios th:nth-child(3), .eval-sheet .eval-scenarios td:nth-child(3) { width: 8%; }
+  .eval-sheet .eval-scenarios th:nth-child(4), .eval-sheet .eval-scenarios td:nth-child(4) { width: 26.5%; }
+  .eval-sheet .eval-scenarios th:nth-child(5), .eval-sheet .eval-scenarios td:nth-child(5) { width: 26.5%; }
+  .eval-sheet .eval-scenarios th:nth-child(6), .eval-sheet .eval-scenarios td:nth-child(6) { width: 13%; }
 }

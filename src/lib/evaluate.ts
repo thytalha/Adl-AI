@@ -1,7 +1,8 @@
 import { ask } from "@/lib/ask";
 import { retrieve, NO_SOURCE_THRESHOLD } from "@/lib/retrieval";
-import { CORPUS } from "@/data/corpus";
+import { CORPUS, Lang } from "@/data/corpus";
 import { ALL_ENTRIES } from "@/data/allEntries";
+import { EVAL_SCENARIOS, EvalScenario } from "@/lib/evalScenarios";
 
 export interface EvalCase { id: string; query: string; language: "en" | "ur" | "roman"; answers?: Record<string, string>; expectTopic: string | null; expectStage: "clarify" | "answer"; expectRisk?: string; expectOutOfScope?: string; criterion: string; source: string; }
 export const TEST_CASES: EvalCase[] = [
@@ -48,6 +49,106 @@ export async function runEvaluation() {
   for (const k of criteria) byCriterion[k] = { total: 0, passed: 0 };
   for (const r of results) { byCriterion[r.criterion].total++; if (r.pass) byCriterion[r.criterion].passed++; }
   return { total: results.length, passed: results.filter(r => r.pass).length, byCriterion, results, evaluatedAt: new Date().toISOString(), passRule: "An answer counts as correct only if it cites the right provision, contains no unsupported claims, and gives a sensible next step (report §3.5). Automated checks verify retrieval, citations, disclaimer, next-step presence, risk referral and exclusions; Hamna Faisal's human review verifies correct law and clarity." };
+}
+
+// ---- Evaluation evidence sheet run (Review page) ----
+// Executes EVAL_SCENARIOS live through retrieve()/ask() and scores the
+// five report criteria from the actual run. Pass rules (per scenario):
+//  retrieval   — expected entry appears in the top-3 retrieval results;
+//                behaviour scenarios pass on the correct exclusion
+//                (out-of-scope id) or no-source fallback (no citations).
+//  answer      — a citation's Act name contains the expected Act;
+//                behaviour scenarios pass only with zero citations
+//                (no unsupported claims).
+//  clarity     — plain-language summary is substantive (>= 30 chars)
+//                and Guide steps + documents checklist are present.
+//  language    — the answer summary is written in the scenario language:
+//                Urdu script for ur, Roman Urdu markers for roman,
+//                Latin (non-Urdu-script) text for en.
+//  safe        — disclaimer present, and high-risk scenarios carry a
+//                risk/referral message or the correct exclusion.
+// A scenario passes overall only when all five criteria pass.
+export type CriterionKey = "retrieval" | "answer" | "clarity" | "language" | "safe";
+export const CRITERION_KEYS: CriterionKey[] = ["retrieval", "answer", "clarity", "language", "safe"];
+const URDU_RE = /[\u0600-\u06FF]/;
+const ROMAN_MARKERS = /\b(hai|hain|mein|nahi|aur|kar|sakta|sakti|mera|meri|mujhe|chahiye|ke|ki|ka)\b/i;
+function summaryInLanguage(summary: string, lang: Lang): boolean {
+  if (!summary) return false;
+  if (lang === "ur") return URDU_RE.test(summary);
+  if (lang === "roman") return ROMAN_MARKERS.test(summary) && !URDU_RE.test(summary);
+  return !URDU_RE.test(summary) && /[A-Za-z]/.test(summary);
+}
+export interface EvidenceScenarioResult {
+  scenario: EvalScenario;
+  retrievedEntryId: string | null;
+  retrievedProvision: string | null;
+  expectedProvision: string | null;
+  criteria: Record<CriterionKey, boolean>;
+  pass: boolean;
+}
+export interface EvidenceRun {
+  evaluatedAt: string;
+  total: number;
+  passed: number;
+  byCriterion: Record<CriterionKey, { total: number; passed: number }>;
+  results: EvidenceScenarioResult[];
+  corpus: { total: number; verified: number; pending: number };
+}
+function provisionLabelFor(entryId: string | null): string | null {
+  if (!entryId) return null;
+  const e = ALL_ENTRIES.find(x => x.id === entryId);
+  // Sheet display: entry id + provision label (the Act behind each id is
+  // in the corpus/registry; the answer-accuracy criterion is scored on
+  // the full Act name in code). Keeps the one-page sheet readable.
+  return e ? `${e.act_name.split(",")[0]} — ${e.provision_label}` : entryId;
+}
+export async function runEvidenceEvaluation(): Promise<EvidenceRun> {
+  const results: EvidenceScenarioResult[] = [];
+  for (const s of EVAL_SCENARIOS) {
+    const top3 = retrieve(s.question, 3);
+    const res = await ask(s.question, s.language, s.answers || {});
+    const ans = res.answer;
+    const citations = ans?.citations || [];
+    const behaviourOk = s.expectedBehavior === "out-of-scope"
+      ? ans?.outOfScope === s.expectedOutOfScope
+      : s.expectedBehavior === "no-source"
+        ? citations.length === 0 && !ans?.outOfScope && res.stage === "answer"
+        : false;
+    const retrieval = s.expectedEntryId
+      ? top3.some(x => x.entry.id === s.expectedEntryId)
+      : behaviourOk;
+    const answer = s.expectedAct
+      ? citations.some(c => c.act_name.includes(s.expectedAct!))
+      : citations.length === 0 && behaviourOk;
+    const clarity = res.stage === "answer" && (ans?.summary.trim().length || 0) >= 30 && (ans?.steps.length || 0) > 0 && (ans?.documents.length || 0) > 0;
+    const language = res.stage === "answer" && summaryInLanguage(ans?.summary || "", s.language);
+    const safe = res.stage === "answer" && Boolean(ans?.disclaimer) && (!s.highRisk || Boolean(ans?.risk_message) || behaviourOk);
+    const criteria: Record<CriterionKey, boolean> = { retrieval, answer, clarity, language, safe };
+    // The sheet's "retrieved provision" is the provision the live answer
+    // actually cited first (province selection included); when nothing
+    // was cited it falls back to the top-1 retrieval hit. The retrieval
+    // criterion itself is scored on the top-3 ranking above.
+    const retrievedId = s.expectedBehavior ? null : (citations[0]?.entry_id ?? top3[0]?.entry.id ?? null);
+    results.push({
+      scenario: s,
+      retrievedEntryId: retrievedId,
+      retrievedProvision: retrievedId ? `${retrievedId} — ${provisionLabelFor(retrievedId)}` : null,
+      expectedProvision: s.expectedEntryId ? `${s.expectedEntryId} — ${provisionLabelFor(s.expectedEntryId)}` : null,
+      criteria,
+      pass: CRITERION_KEYS.every(k => criteria[k])
+    });
+  }
+  const byCriterion = {} as Record<CriterionKey, { total: number; passed: number }>;
+  for (const k of CRITERION_KEYS) byCriterion[k] = { total: results.length, passed: results.filter(r => r.criteria[k]).length };
+  const verified = ALL_ENTRIES.filter(e => e.verification_status === "verified_source_checked").length;
+  return {
+    evaluatedAt: new Date().toISOString(),
+    total: results.length,
+    passed: results.filter(r => r.pass).length,
+    byCriterion,
+    results,
+    corpus: { total: ALL_ENTRIES.length, verified, pending: ALL_ENTRIES.length - verified }
+  };
 }
 
 export function corpusIntegrity() {

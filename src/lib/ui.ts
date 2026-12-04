@@ -22,6 +22,21 @@ export interface UiStrings {
   llmFallbackNote: string; byokSaved: string; byokRemoved: string; byokInvalidUrl: string; voiceError: string;
   footerAbout: string; footerPrepared: string; footerPrivacy: string;
   recentHeading: string; recentEmpty: string; coverage1: string; coverageLink: string; coverage2: string; noSourceTag: string;
+  demoStart: string; demoTitle: string; demoNext: string; demoBack: string; demoExit: string; demoFinish: string; demoStepOf: string;
+  demoCapA: string; demoCapB: string; demoCapC: string; demoCapD: string; demoCapE: string; demoLinkConstitution: string; demoLinkJudiciary: string;
+  whyLaw: string; whyMatched: string; whyNoMatched: string; whyLogicProvince: string; whyLogicTopic: string;
+  topicWages: string; topicEviction: string; topicHarassment: string; whyStatusLabel: string; whyVersionLabel: string; whySourceLabel: string;
+  reportIssueBtn: string; reportReasonLabel: string; reportNoteLabel: string; reportSubmit: string; reportCancel: string;
+  reasonWrongLaw: string; reasonUnclear: string; reasonTranslation: string; reasonOther: string; reportThanks: string; reportLocalNote: string;
+  issueQueueHeading: string; issueEmpty: string; issueResolve: string; exportChecklist: string;
+  issueTime: string; issueQuestion: string; issueLanguage: string; issueCitations: string; issueNoteLabel: string;
+  handoutTitle: string; handoutYourQuestion: string; handoutSummary: string; handoutScan: string; handoutVisit: string; qrAlt: string; handoutSource: string;
+  evalEvidenceHeading: string; evalIntro: string; evalRun: string; evalRunning: string; evalPrintSheet: string; evalSheetTitle: string;
+  evalRunAt: string; evalCorpusLine: string; evalCriterion: string; evalResultCol: string;
+  critRetrieval: string; critAnswer: string; critClarity: string; critLanguage: string; critSafe: string;
+  critRetrievalRule: string; critAnswerRule: string; critClarityRule: string; critLanguageRule: string; critSafeRule: string;
+  evalScenarioCol: string; evalQuestionCol: string; evalLangCol: string; evalExpectedCol: string; evalRetrievedCol: string; evalPass: string; evalFail: string;
+  evalExcluded: string; evalNoSource: string; evalExpectedOos: string; evalExpectedNoSrc: string; evalError: string; evalOverall: string;
 }
 
 export const UI: Record<Lang, UiStrings> = {
@@ -46,7 +61,30 @@ export const UI: Record<Lang, UiStrings> = {
     apiKey: "API key", baseUrl: "Base URL", model: "Model", saveBrowser: "Save in browser", removeKey: "Remove key",
     llmFallbackNote: "Your LLM key could not be used (check the key, base URL and model), so this is the verified-source summary.", byokSaved: "Saved in this browser.", byokRemoved: "Key removed from this browser.", byokInvalidUrl: "Base URL must be a valid https:// address (http://localhost is allowed for local models). Nothing was saved.", voiceError: "Voice input stopped with an error (microphone permission or recognition problem). Please type your question.",
     footerAbout: "An AI-Based Legal Information Assistant for Ordinary Citizens of Pakistan.", footerPrepared: "Prepared for Ms. Iqra Rafiq, Formal Report Writing, Department of Software Engineering, FAST NUCES. Team: Abdullah Tahir (CEO) · Talha Pasha (CTO) · Eman Fatima · Rabia · Hamna Faisal (Legal & Compliance).", footerPrivacy: "Privacy: no accounts, no server storage. Chat history, feedback, consent and any bring-your-own API key stay in your browser local storage and can be cleared on the Ask page.",
-    recentHeading: "Recent questions (this browser only)", recentEmpty: "No questions yet in this browser.", coverage1: "Coverage: Constitution articles, major codes/acts and judiciary guidance — see ", coverageLink: "Laws registry", coverage2: " for exact coverage and pending items.", noSourceTag: "no source"
+    recentHeading: "Recent questions (this browser only)", recentEmpty: "No questions yet in this browser.", coverage1: "Coverage: Constitution articles, major codes/acts and judiciary guidance — see ", coverageLink: "Laws registry", coverage2: " for exact coverage and pending items.", noSourceTag: "no source",
+    demoStart: "Start demo", demoTitle: "Guided demo", demoNext: "Next", demoBack: "Back", demoExit: "Exit demo", demoFinish: "Finish", demoStepOf: "Step {current} of {total}",
+    demoCapA: "Step 1 — Describe: the problem is written in your own words. AdlAI searches only verified official law.",
+    demoCapB: "Step 2 — Analyse: AdlAI asks a few quick questions. Here Punjab, some evidence and 2 months are selected.",
+    demoCapC: "Step 3 — Explain: the answer cites the exact law — see the Payment of Wages Act 1936 citation cards.",
+    demoCapD: "Step 4 — Guide: follow the next steps and tick off the documents checklist.",
+    demoCapE: "Demo complete. Explore the Constitution (Article 25) or find your forum with the Judiciary router — or ask your own question above.",
+    demoLinkConstitution: "Constitution — Article 25", demoLinkJudiciary: "Judiciary router",
+    whyLaw: "Why this law?", whyMatched: "Matched terms from your question:", whyNoMatched: "No direct term match — selected by the topic rules for your answers.",
+    whyLogicProvince: "Selected for {topic} in {province}: province-specific law applies, so AdlAI used the {province} provision.",
+    whyLogicTopic: "Selected for {topic}: your question matched this provision in the verified corpus.",
+    topicWages: "unpaid wages", topicEviction: "eviction / tenancy", topicHarassment: "workplace harassment", whyStatusLabel: "Verification:", whyVersionLabel: "Version:", whySourceLabel: "Source:",
+    reportIssueBtn: "Report an issue with this answer", reportReasonLabel: "Reason", reportNoteLabel: "Note (optional)", reportSubmit: "Submit report", reportCancel: "Cancel",
+    reasonWrongLaw: "Wrong law", reasonUnclear: "Unclear", reasonTranslation: "Translation problem", reasonOther: "Other",
+    reportThanks: "Thanks — your report was added to the review queue.", reportLocalNote: "Issues are stored only in this browser.",
+    issueQueueHeading: "Issue queue (reported answers)", issueEmpty: "No reported issues in this browser yet.", issueResolve: "Resolve / remove", exportChecklist: "Export Hamna checklist (.md)",
+    issueTime: "Time", issueQuestion: "Question", issueLanguage: "Language", issueCitations: "Citations", issueNoteLabel: "Note",
+    handoutTitle: "Citizen handout", handoutYourQuestion: "Your question", handoutSummary: "What the law says (plain language)", handoutScan: "Scan to open AdlAI again", handoutVisit: "Visit AdlAI", qrAlt: "QR code linking to AdlAI", handoutSource: "Official source",
+    evalEvidenceHeading: "Evaluation evidence", evalIntro: "Runs the evidence scenario set live through AdlAI's retrieval and answer pipeline and scores the five report criteria from the actual run. Nothing is pre-filled.", evalRun: "Run evaluation", evalRunning: "Running evaluation…", evalPrintSheet: "Print evaluation sheet", evalSheetTitle: "AdlAI evaluation evidence sheet",
+    evalRunAt: "Run at", evalCorpusLine: "Corpus: {total} entries — {verified} verified (source-checked), {pending} pending legal review", evalCriterion: "Criterion", evalResultCol: "Result",
+    critRetrieval: "Retrieval accuracy", critAnswer: "Answer accuracy", critClarity: "Clarity", critLanguage: "Language handling", critSafe: "Safe referral",
+    critRetrievalRule: "Expected entry in top-3 retrieval (or correct exclusion / no-source behaviour)", critAnswerRule: "Expected Act cited (no citations for excluded / no-source cases)", critClarityRule: "Plain-language summary, steps and documents present", critLanguageRule: "Answer written in the scenario language (script / markers)", critSafeRule: "Disclaimer present; high-risk cases carry a referral / risk message or correct exclusion",
+    evalScenarioCol: "Scenario", evalQuestionCol: "Question", evalLangCol: "Language", evalExpectedCol: "Expected provision", evalRetrievedCol: "Retrieved provision", evalPass: "Pass", evalFail: "Fail",
+    evalExcluded: "Excluded (out of scope)", evalNoSource: "No verified source", evalExpectedOos: "Out-of-scope exclusion", evalExpectedNoSrc: "No-source fallback", evalError: "Evaluation failed to run. Please try again.", evalOverall: "Overall (all five criteria)"
   },
   ur: {
     navAsk: "پوچھیں", navConstitution: "آئین", navLaws: "قوانین", navJudiciary: "عدلیہ", navSources: "ماخذ", navGlossary: "لغت", navHelp: "مدد", navPlans: "منصوبے", navResearch: "تحقیق", navReview: "جائزہ", navAbout: "تعارف",
@@ -69,7 +107,30 @@ export const UI: Record<Lang, UiStrings> = {
     apiKey: "API کلید", baseUrl: "بنیادی URL", model: "ماڈل", saveBrowser: "براؤزر میں محفوظ کریں", removeKey: "کلید ہٹائیں",
     llmFallbackNote: "آپ کی ایل ایل ایم کلید استعمال نہیں ہو سکی (کلید، بنیادی URL اور ماڈل جانچیں)، اس لیے یہ تصدیق شدہ ماخذ کا خلاصہ ہے۔", byokSaved: "اس براؤزر میں محفوظ ہو گئی۔", byokRemoved: "کلید اس براؤزر سے ہٹا دی گئی۔", byokInvalidUrl: "بنیادی URL درست https:// پتہ ہونا چاہیے (مقامی ماڈلز کے لیے http://localhost جائز ہے)۔ کچھ محفوظ نہیں ہوا۔", voiceError: "آواز سے لکھنا خرابی کے ساتھ رک گیا (مائیکروفون کی اجازت یا شناخت کا مسئلہ)۔ براہ کرم اپنا سوال لکھیں۔",
     footerAbout: "پاکستان کے عام شہریوں کے لیے مصنوعی ذہانت پر مبنی قانونی معلومات کا معاون۔", footerPrepared: "محترمہ اقراء رفیق، رسمی رپورٹ تحریر، شعبہ سافٹ ویئر انجینئرنگ، فاسٹ NUCES کے لیے تیار کردہ۔ ٹیم: عبداللہ طاہر (سی ای او) · طلحہ پاشا (سی ٹی او) · ایمان فاطمہ · رابعہ · حمنہ فیصل (قانونی و تعمیل)۔", footerPrivacy: "رازداری: کوئی اکاؤنٹ نہیں، سرور پر کوئی ذخیرہ نہیں۔ گفتگو کی تاریخ، رائے، رضامندی اور آپ کی API کلید آپ کے براؤزر میں رہتی ہے اور پوچھیں صفحے پر صاف کی جا سکتی ہے۔",
-    recentHeading: "حالیہ سوالات (صرف اس براؤزر میں)", recentEmpty: "اس براؤزر میں ابھی کوئی سوال نہیں۔", coverage1: "کوریج: آئین کے آرٹیکلز، بڑے قوانین/ایکٹس اور عدلیہ کی رہنمائی — درست کوریج اور زیر التوا اشیاء کے لیے ", coverageLink: "قوانین کی رجسٹری", coverage2: " دیکھیں۔", noSourceTag: "کوئی ماخذ نہیں"
+    recentHeading: "حالیہ سوالات (صرف اس براؤزر میں)", recentEmpty: "اس براؤزر میں ابھی کوئی سوال نہیں۔", coverage1: "کوریج: آئین کے آرٹیکلز، بڑے قوانین/ایکٹس اور عدلیہ کی رہنمائی — درست کوریج اور زیر التوا اشیاء کے لیے ", coverageLink: "قوانین کی رجسٹری", coverage2: " دیکھیں۔", noSourceTag: "کوئی ماخذ نہیں",
+    demoStart: "ڈیمو شروع کریں", demoTitle: "رہنمائی والا ڈیمو", demoNext: "اگلا", demoBack: "واپس", demoExit: "ڈیمو بند کریں", demoFinish: "ختم کریں", demoStepOf: "مرحلہ {current} از {total}",
+    demoCapA: "مرحلہ 1 — بیان کریں: مسئلہ آپ کے اپنے الفاظ میں لکھا گیا ہے۔ عدل اے آئی صرف تصدیق شدہ سرکاری قانون تلاش کرتا ہے۔",
+    demoCapB: "مرحلہ 2 — تجزیہ: عدل اے آئی چند فوری سوالات پوچھتا ہے۔ یہاں پنجاب، کچھ ثبوت اور 2 مہینے منتخب کیے گئے ہیں۔",
+    demoCapC: "مرحلہ 3 — وضاحت: جواب درست قانون کا حوالہ دیتا ہے — پیمنٹ آف ویجز ایکٹ 1936 کے حوالہ کارڈ دیکھیں۔",
+    demoCapD: "مرحلہ 4 — رہنمائی: اگلے اقدامات پر عمل کریں اور دستاویزات کی فہرست پر نشان لگائیں۔",
+    demoCapE: "ڈیمو مکمل ہو گیا۔ آئین (آرٹیکل 25) دیکھیں یا عدلیہ روٹر سے اپنا فورم تلاش کریں — یا اوپر اپنا سوال پوچھیں۔",
+    demoLinkConstitution: "آئین — آرٹیکل 25", demoLinkJudiciary: "عدلیہ روٹر",
+    whyLaw: "یہ قانون کیوں؟", whyMatched: "آپ کے سوال سے ملنے والے الفاظ:", whyNoMatched: "کوئی براہ راست لفظ نہیں ملا — آپ کے جوابات کے موضوعی اصولوں سے منتخب ہوا۔",
+    whyLogicProvince: "{province} میں {topic} کے لیے منتخب ہوا: صوبائی قانون لاگو ہوتا ہے، اس لیے عدل اے آئی نے {province} کی دفعہ استعمال کی۔",
+    whyLogicTopic: "{topic} کے لیے منتخب ہوا: آپ کا سوال تصدیق شدہ ذخیرے میں اس دفعہ سے ملا۔",
+    topicWages: "غیر ادا شدہ اجرت", topicEviction: "بے دخلی / کرایہ داری", topicHarassment: "کام کی جگہ پر ہراسانی", whyStatusLabel: "تصدیق:", whyVersionLabel: "نسخہ:", whySourceLabel: "ماخذ:",
+    reportIssueBtn: "اس جواب میں مسئلہ رپورٹ کریں", reportReasonLabel: "وجہ", reportNoteLabel: "نوٹ (اختیاری)", reportSubmit: "رپورٹ بھیجیں", reportCancel: "منسوخ کریں",
+    reasonWrongLaw: "غلط قانون", reasonUnclear: "واضح نہیں", reasonTranslation: "ترجمے کا مسئلہ", reasonOther: "دیگر",
+    reportThanks: "شکریہ — آپ کی رپورٹ جائزہ قطار میں شامل ہو گئی۔", reportLocalNote: "مسائل صرف اس براؤزر میں محفوظ ہوتے ہیں۔",
+    issueQueueHeading: "مسائل کی قطار (رپورٹ شدہ جوابات)", issueEmpty: "اس براؤزر میں ابھی کوئی رپورٹ شدہ مسئلہ نہیں۔", issueResolve: "حل کریں / ہٹائیں", exportChecklist: "حمنہ چیک لسٹ برآمد کریں (.md)",
+    issueTime: "وقت", issueQuestion: "سوال", issueLanguage: "زبان", issueCitations: "حوالے", issueNoteLabel: "نوٹ",
+    handoutTitle: "شہری پرچہ", handoutYourQuestion: "آپ کا سوال", handoutSummary: "قانون کیا کہتا ہے (سادہ زبان میں)", handoutScan: "عدل اے آئی دوبارہ کھولنے کے لیے اسکین کریں", handoutVisit: "عدل اے آئی ملاحظہ کریں", qrAlt: "عدل اے آئی سے منسلک QR کوڈ", handoutSource: "سرکاری ماخذ",
+    evalEvidenceHeading: "جائزے کے شواہد", evalIntro: "شواہد کے منظرنامے عدل اے آئی کی تلاش اور جواب کے عمل سے براہ راست چلائے جاتے ہیں اور رپورٹ کے پانچ معیار اصل نتائج سے گنے جاتے ہیں۔ کچھ بھی پہلے سے بھرا ہوا نہیں۔", evalRun: "جائزہ چلائیں", evalRunning: "جائزہ چل رہا ہے…", evalPrintSheet: "جائزہ شیٹ پرنٹ کریں", evalSheetTitle: "عدل اے آئی جائزہ شواہد شیٹ",
+    evalRunAt: "چلانے کا وقت", evalCorpusLine: "ذخیرہ: {total} اندراجات — {verified} تصدیق شدہ (ماخذ جانچا گیا)، {pending} قانونی جائزے کے منتظر", evalCriterion: "معیار", evalResultCol: "نتیجہ",
+    critRetrieval: "تلاش کی درستگی", critAnswer: "جواب کی درستگی", critClarity: "وضاحت", critLanguage: "زبان کی سمجھ", critSafe: "محفوظ رہنمائی",
+    critRetrievalRule: "متوقع اندراج پہلی 3 تلاش میں (یا درست اخراج / بغیر ماخذ رویہ)", critAnswerRule: "متوقع ایکٹ کا حوالہ (اخراج / بغیر ماخذ میں کوئی حوالہ نہیں)", critClarityRule: "سادہ زبان خلاصہ، اقدامات اور دستاویزات موجود", critLanguageRule: "جواب منظرنامے کی زبان میں (رسم الخط / نشانیاں)", critSafeRule: "اعلان موجود؛ زیادہ خطرے میں رہنمائی / خطرے کا پیغام یا درست اخراج",
+    evalScenarioCol: "منظرنامہ", evalQuestionCol: "سوال", evalLangCol: "زبان", evalExpectedCol: "متوقع دفعہ", evalRetrievedCol: "ملی ہوئی دفعہ", evalPass: "کامیاب", evalFail: "ناکام",
+    evalExcluded: "خارج (دائرہ کار سے باہر)", evalNoSource: "کوئی تصدیق شدہ ماخذ نہیں", evalExpectedOos: "دائرہ کار سے باہر اخراج", evalExpectedNoSrc: "بغیر ماخذ جواب", evalError: "جائزہ چل نہیں سکا۔ براہ کرم دوبارہ کوشش کریں۔", evalOverall: "مجموعی (تمام پانچ معیار)"
   },
   roman: {
     navAsk: "Poochhen", navConstitution: "Aaeen", navLaws: "Qawaneen", navJudiciary: "Adliya", navSources: "Makhaz", navGlossary: "Lughat", navHelp: "Madad", navPlans: "Mansoobay", navResearch: "Tehqeeq", navReview: "Jaiza", navAbout: "Taaruf",
@@ -92,6 +153,29 @@ export const UI: Record<Lang, UiStrings> = {
     apiKey: "API key", baseUrl: "Base URL", model: "Model", saveBrowser: "Browser mein mehfooz karen", removeKey: "Key hatayen",
     llmFallbackNote: "Aap ki LLM key istemal nahi ho saki (key, base URL aur model janchen), is liye yeh tasdeeq shuda makhaz ka khulasa hai.", byokSaved: "Is browser mein mehfooz ho gayi.", byokRemoved: "Key is browser se hata di gayi.", byokInvalidUrl: "Base URL durust https:// pata hona chahiye (maqami models ke liye http://localhost jaiz hai). Kuch mehfooz nahi hua.", voiceError: "Awaz se likhna kharabi ke saath ruk gaya (microphone ki ijazat ya recognition ka masla). Barah-e-karam apna sawal likhen.",
     footerAbout: "Pakistan ke aam shehriyon ke liye AI par mabni qanooni maloomat ka muawin.", footerPrepared: "Ms. Iqra Rafiq, Formal Report Writing, Department of Software Engineering, FAST NUCES ke liye tayyar karda. Team: Abdullah Tahir (CEO) · Talha Pasha (CTO) · Eman Fatima · Rabia · Hamna Faisal (Legal & Compliance).", footerPrivacy: "Razdari: koi account nahi, server par koi zakheera nahi. Guftagu ki history, raaye, razamandi aur aap ki API key aap ke browser mein rehti hai aur Ask page par saaf ki ja sakti hai.",
-    recentHeading: "Haliya sawalat (sirf is browser mein)", recentEmpty: "Is browser mein abhi koi sawal nahi.", coverage1: "Coverage: Aaeen ke Articles, baray qawaneen/Acts aur adliya ki rehnumai — durust coverage aur pending ashya ke liye ", coverageLink: "Qawaneen ki registry", coverage2: " dekhen.", noSourceTag: "koi makhaz nahi"
+    recentHeading: "Haliya sawalat (sirf is browser mein)", recentEmpty: "Is browser mein abhi koi sawal nahi.", coverage1: "Coverage: Aaeen ke Articles, baray qawaneen/Acts aur adliya ki rehnumai — durust coverage aur pending ashya ke liye ", coverageLink: "Qawaneen ki registry", coverage2: " dekhen.", noSourceTag: "koi makhaz nahi",
+    demoStart: "Demo shuru karen", demoTitle: "Rehnumai wala demo", demoNext: "Agla", demoBack: "Wapas", demoExit: "Demo band karen", demoFinish: "Khatam karen", demoStepOf: "Marhala {current} / {total}",
+    demoCapA: "Step 1 — Bayan karen: masla aap ke apne alfaz mein likha gaya hai. AdlAI sirf tasdeeq shuda sarkari qanoon talash karta hai.",
+    demoCapB: "Step 2 — Tajzia: AdlAI chand fori sawalat poochta hai. Yahan Punjab, kuch saboot aur 2 mahinay muntakhab kiye gaye hain.",
+    demoCapC: "Step 3 — Wazahat: jawab durust qanoon ka hawala deta hai — Payment of Wages Act 1936 ke hawala card dekhen.",
+    demoCapD: "Step 4 — Rehnumai: aglay iqdamat par amal karen aur dastavezat ki fehrist par nishan lagayen.",
+    demoCapE: "Demo mukammal ho gaya. Aaeen (Article 25) dekhen ya Adliya router se apna forum talash karen — ya oopar apna sawal poochhen.",
+    demoLinkConstitution: "Aaeen — Article 25", demoLinkJudiciary: "Adliya router",
+    whyLaw: "Yeh qanoon kyun?", whyMatched: "Aap ke sawal se milnay walay alfaz:", whyNoMatched: "Koi barah-e-raast lafz nahi mila — aap ke jawabat ke mauzui usoolon se muntakhab hua.",
+    whyLogicProvince: "{province} mein {topic} ke liye muntakhab hua: soobai qanoon lagu hota hai, is liye AdlAI ne {province} ki dafa istemal ki.",
+    whyLogicTopic: "{topic} ke liye muntakhab hua: aap ka sawal tasdeeq shuda zakheeray mein is dafa se mila.",
+    topicWages: "ghair ada shuda ujrat", topicEviction: "be-dakhli / kiraya daari", topicHarassment: "kaam ki jagah par harasani", whyStatusLabel: "Tasdeeq:", whyVersionLabel: "Version:", whySourceLabel: "Makhaz:",
+    reportIssueBtn: "Is jawab mein masla report karen", reportReasonLabel: "Wajah", reportNoteLabel: "Note (ikhtiyari)", reportSubmit: "Report bhejen", reportCancel: "Mansookh karen",
+    reasonWrongLaw: "Ghalat qanoon", reasonUnclear: "Wazeh nahi", reasonTranslation: "Tarjumay ka masla", reasonOther: "Deegar",
+    reportThanks: "Shukriya — aap ki report jaiza qataar mein shamil ho gayi.", reportLocalNote: "Masail sirf is browser mein mehfooz hotay hain.",
+    issueQueueHeading: "Masail ki qataar (report shuda jawabat)", issueEmpty: "Is browser mein abhi koi report shuda masla nahi.", issueResolve: "Hal karen / hatayen", exportChecklist: "Hamna checklist baramad karen (.md)",
+    issueTime: "Waqt", issueQuestion: "Sawal", issueLanguage: "Zaban", issueCitations: "Hawalay", issueNoteLabel: "Note",
+    handoutTitle: "Shehri parcha", handoutYourQuestion: "Aap ka sawal", handoutSummary: "Qanoon kya kehta hai (saada zaban mein)", handoutScan: "AdlAI dobara kholnay ke liye scan karen", handoutVisit: "AdlAI visit karen", qrAlt: "AdlAI se munsalik QR code", handoutSource: "Sarkari makhaz",
+    evalEvidenceHeading: "Jaizay ke shawahid", evalIntro: "Shawahid ke manzar-namay AdlAI ki talash aur jawab ke amal se barah-e-raast chalaye jatay hain aur report ke paanch mayaar asal nataij se ginay jatay hain. Kuch bhi pehle se bhara hua nahi.", evalRun: "Jaiza chalayen", evalRunning: "Jaiza chal raha hai…", evalPrintSheet: "Jaiza sheet print karen", evalSheetTitle: "AdlAI jaiza shawahid sheet",
+    evalRunAt: "Chalanay ka waqt", evalCorpusLine: "Zakheera: {total} entries — {verified} tasdeeq shuda (makhaz jancha gaya), {pending} qanooni jaizay ke muntazir", evalCriterion: "Mayaar", evalResultCol: "Natija",
+    critRetrieval: "Talash ki durustagi", critAnswer: "Jawab ki durustagi", critClarity: "Wazahat", critLanguage: "Zaban ki samajh", critSafe: "Mehfooz rehnumai",
+    critRetrievalRule: "Mutawaqqa entry pehli 3 talash mein (ya durust ikhraj / baghair makhaz rawaiya)", critAnswerRule: "Mutawaqqa Act ka hawala (ikhraj / baghair makhaz mein koi hawala nahi)", critClarityRule: "Saada zaban khulasa, iqdamat aur dastavezat mojood", critLanguageRule: "Jawab manzar-namay ki zaban mein (script / nishaniyan)", critSafeRule: "Elaan mojood; zyada khatray mein rehnumai / khatray ka paigham ya durust ikhraj",
+    evalScenarioCol: "Manzar-nama", evalQuestionCol: "Sawal", evalLangCol: "Zaban", evalExpectedCol: "Mutawaqqa dafa", evalRetrievedCol: "Mili hui dafa", evalPass: "Kamiyab", evalFail: "Nakam",
+    evalExcluded: "Kharij (daira-e-kaar se bahar)", evalNoSource: "Koi tasdeeq shuda makhaz nahi", evalExpectedOos: "Daira-e-kaar se bahar ikhraj", evalExpectedNoSrc: "Baghair makhaz jawab", evalError: "Jaiza chal nahi saka. Barah-e-karam dobara koshish karen.", evalOverall: "Majmooi (tamam paanch mayaar)"
   }
 };

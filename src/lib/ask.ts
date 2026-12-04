@@ -3,7 +3,8 @@ import { NO_SOURCE_THRESHOLD, retrieve } from "@/lib/retrieval";
 import { detectLanguage } from "@/lib/lang";
 
 export interface ClarifyQuestion { id: string; text_en: string; text_ur: string; text_roman: string; options: string[]; options_ur: string[]; options_roman: string[]; }
-export interface Citation { entry_id: string; title: string; act_name: string; section_number: string; provision_label: string; source_name: string; source_url: string; version_date: string; verification_status: string; }
+export interface CitationLogic { province?: string; topic: string; }
+export interface Citation { entry_id: string; title: string; act_name: string; section_number: string; provision_label: string; source_name: string; source_url: string; version_date: string; verification_status: string; matched_terms: string[]; logic: CitationLogic; }
 export interface Answer { summary: string; citations: Citation[]; steps: string[]; documents: string[]; risk: "low" | "medium" | "high"; risk_message: string | null; disclaimer: string; mode: "verified-source" | "llm-grounded"; topic: string | null; caveat?: string; outOfScope?: string; llmFailed?: boolean; }
 export interface AskResult { stage: "clarify" | "answer"; questions?: ClarifyQuestion[]; answer?: Answer; retrieval: { entry_id: string; score: number }[]; }
 
@@ -84,6 +85,19 @@ function pickNonMvp(scored: { entry: CorpusEntry; score: number }[]): CorpusEntr
   return entries;
 }
 
+// "Why this law?" evidence: matched terms come from retrieval's Scored.matched
+// for the cited entry. pickEntries can cite entries outside the top-3, so the
+// lookup runs over the full ranking for the same query. The logic note stays
+// structured ({province?, topic}) so the UI can localize it at render time.
+function matchedMapFor(query: string): Map<string, string[]> {
+  const m = new Map<string, string[]>();
+  for (const s of retrieve(query, 500)) m.set(s.entry.id, s.matched);
+  return m;
+}
+function citationFor(e: CorpusEntry, matched: Map<string, string[]>, topic: string, province?: string): Citation {
+  return { entry_id: e.id, title: e.title, act_name: e.act_name, section_number: e.section_number, provision_label: e.provision_label, source_name: e.source_name, source_url: e.source_url, version_date: e.version_date, verification_status: e.verification_status, matched_terms: matched.get(e.id) ?? [], logic: province ? { province, topic } : { topic } };
+}
+
 export interface ByokSettings { key: string; baseUrl: string; model: string; }
 
 // Optional bring-your-own-key LLM summary, grounded only in retrieved
@@ -123,7 +137,8 @@ export async function ask(message: string, language: Lang = "en", answers: Recor
   const mvpTopic = top.entry.id.startsWith("wages-") ? "unpaid-wages" : top.entry.id.startsWith("tenancy-") ? "eviction" : top.entry.id.startsWith("harassment-") ? "harassment" : null;
   if (!mvpTopic) {
     const entries = pickNonMvp(scored);
-    const citations: Citation[] = entries.map(e => ({ entry_id: e.id, title: e.title, act_name: e.act_name, section_number: e.section_number, provision_label: e.provision_label, source_name: e.source_name, source_url: e.source_url, version_date: e.version_date, verification_status: e.verification_status }));
+    const matched = matchedMapFor(message + " " + Object.values(answers).join(" "));
+    const citations: Citation[] = entries.map(e => citationFor(e, matched, entries[0].act_name));
     const steps = Array.from(new Set(entries.flatMap(e => stepsFor(e, lang))));
     const documents = Array.from(new Set(entries.flatMap(e => docsFor(e, lang))));
     const summary = entries.map(e => summaryFor(e, lang)).join(" ");
@@ -144,7 +159,11 @@ export async function ask(message: string, language: Lang = "en", answers: Recor
   if (questions.some(q => !answers[q.id])) return { stage: "clarify", questions, retrieval };
 
   const entries = pickEntries(topic, answers, scored);
-  const citations: Citation[] = entries.map(e => ({ entry_id: e.id, title: e.title, act_name: e.act_name, section_number: e.section_number, provision_label: e.provision_label, source_name: e.source_name, source_url: e.source_url, version_date: e.version_date, verification_status: e.verification_status }));
+  const matched = matchedMapFor(message + " " + Object.values(answers).join(" "));
+  // Province logic applies whenever pickEntries chose by province (wages and
+  // tenancy are provincial); harassment has no province question.
+  const logicProvince = (topic === "unpaid-wages" || topic === "eviction") && answers["province"] ? answers["province"] : undefined;
+  const citations: Citation[] = entries.map(e => citationFor(e, matched, topic, logicProvince));
   const steps = Array.from(new Set(entries.flatMap(e => stepsFor(e, lang))));
   const documents = Array.from(new Set(entries.flatMap(e => docsFor(e, lang))));
   let summary = entries.map(e => summaryFor(e, lang)).join(" ");

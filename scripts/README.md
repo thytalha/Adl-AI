@@ -6,3 +6,4 @@ The corpus in src/data/*.ts was compiled manually from official sources on 2026-
 - `npm run test:ui` — DOM click-tests (scripts/ui-test.ts, jsdom): mounts the real App and exercises every button/select/input/download across all 11 routes.
 - `npm run test:browser` — real-browser smoke test (scripts/browser-smoke.mjs, Playwright/Chromium): console errors on all routes, persona flow, Urdu RTL, 375px mobile overflow, standalone file:// open. Run `npm run build:standalone` first.
 - `npm run build:standalone` — production build + single-file AdlAI_Standalone.html (scripts/make-standalone.mjs).
+- `node scripts/make-icons.mjs` — local-only tooling: regenerates the PWA icons in public/icons/ (192/512 PNGs) by screenshotting an inline SVG logo page with playwright-core. Run manually after changing the logo mark; the PNGs are committed as plain files.

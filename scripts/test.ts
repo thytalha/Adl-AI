@@ -35,6 +35,16 @@ const nosrc = await ask("How do I register a trademark in another country?", "en
 check("no-source fallback has no citations", (nosrc.answer?.citations.length || 0) === 0 && Boolean(nosrc.answer?.disclaimer));
 const wages = await ask("Meri salary 2 mahinay se nahi mili. Main kya kar sakta hoon?", "roman", { province: "Punjab", evidence: "Some", months: "2 months" });
 check("roman wages answer cites + disclaimer line", (wages.answer?.citations.length || 0) > 0 && (wages.answer?.disclaimer.includes("Maloomat hai, qanooni mashwara nahi") || false));
+// --- Why this law? (matched terms + structured province/topic logic) ---
+check("why: salary citations carry non-empty matched_terms", (wages.answer?.citations || []).length > 0 && (wages.answer?.citations || []).every(c => Array.isArray(c.matched_terms) && c.matched_terms.length > 0));
+check("why: matched_terms include a wages/salary term", (wages.answer?.citations || []).some(c => c.matched_terms.some(term => /wages|salary/.test(term))));
+check("why: Punjab wages logic names province + topic", (wages.answer?.citations || []).every(c => c.logic?.province === "Punjab" && c.logic?.topic === "unpaid-wages"));
+const sindhWages = await ask("My employer has not paid my salary for two months.", "en", { province: "Sindh", evidence: "Yes", months: "2 months" });
+check("why: Sindh wages logic names Sindh", (sindhWages.answer?.citations || []).length > 0 && (sindhWages.answer?.citations || []).every(c => c.logic?.province === "Sindh"));
+const kpEvict = await ask("My landlord is forcing me to vacate my rented house without notice.", "en", { province: "Khyber Pakhtunkhwa", notice: "No", agreement: "Neither" });
+check("why: KP eviction logic names province + cites tenancy-04", (kpEvict.answer?.citations || []).some(c => c.entry_id === "tenancy-04" && c.logic?.province === "Khyber Pakhtunkhwa" && c.logic?.topic === "eviction"));
+const contractWhy = await ask("What makes a valid contract under the Contract Act?", "en", {});
+check("why: non-MVP citations carry matched_terms + topic, no province", (contractWhy.answer?.citations || []).length > 0 && (contractWhy.answer?.citations || []).every(c => c.matched_terms.length > 0 && Boolean(c.logic?.topic) && c.logic?.province === undefined));
 check("glossary has FIR/bail/notice", ["FIR", "bail", "notice"].every(t => GLOSSARY.some(g => g.term === t)));
 check("registry all official-ish URLs", REGISTRY.every(r => /^https?:\/\//.test(r.url) && r.version.length > 0));
 check("registry covers Constitution/Criminal/Family/Cyber", ["Constitution", "Criminal", "Family", "Cyber"].every(c => REGISTRY.some(r => r.category === c)));
@@ -90,5 +100,62 @@ check("parseStoredObject survives corruption", Object.keys(parseStoredObject("[1
 const allUrls = [...ALL_ENTRIES.map(e => e.source_url), ...REGISTRY.map(r => r.url)];
 check("every corpus/registry URL is well-formed http(s)", allUrls.every(u => { try { const x = new URL(u); return x.protocol === "http:" || x.protocol === "https:"; } catch { return false; } }));
 check("no entry URL points at a non-official-looking host", allUrls.every(u => /(gov\.pk|nhsrc\.pk|pta\.org\.pk|pakistanbarcouncil\.org)$/.test(new URL(u).hostname)));
+// --- Spelling-tolerant Roman Urdu retrieval (misspellings + fuzzy) ---
+check("misspelled sallery retrieves wages", retrieve("meri sallery nahi mili", 1)[0].entry.id.startsWith("wages-"));
+check("misspelled makaan khali retrieves tenancy", retrieve("makaan khali karna hai", 1)[0].entry.id.startsWith("tenancy-"));
+check("misspelled harasment retrieves harassment", retrieve("boss harasment karta hai", 1)[0].entry.id.startsWith("harassment-"));
+// --- Everyday eviction wording (owner/evacuate/vacate/leave phrasings) ---
+check("owner evacuate building retrieves tenancy", retrieve("my owner is asking to evacuate the building", 1)[0].entry.id.startsWith("tenancy-"));
+check("owner leave building retrieves tenancy", retrieve("owner wants me to leave the building", 1)[0].entry.id.startsWith("tenancy-"));
+check("landlord vacate house retrieves tenancy", retrieve("my landlord is asking me to vacate the house", 1)[0].entry.id.startsWith("tenancy-"));
+check("kick out retrieves tenancy", retrieve("my landlord wants to kick me out of the flat", 1)[0].entry.id.startsWith("tenancy-"));
+check("job notice period does not retrieve tenancy", !retrieve("I want to leave my job, what notice period applies", 1)[0].entry.id.startsWith("tenancy-"));
+check("illegal occupation retrieves specific relief", retrieve("I am the owner of a property and someone has occupied it illegally", 1)[0].entry.id === "specific-relief-s42");
+check("construction possession retrieves injunction", retrieve("building construction is blocking my house possession", 1)[0].entry.id === "cpc-order39-injunction");
+{
+  const r = await ask("my owner is asking to evacuate the building", "en", {}, null);
+  check("owner evacuate asks clarify questions", r.stage === "clarify" && (r.questions?.length || 0) > 0);
+  const r2 = await ask("my owner is asking to evacuate the building", "en", { province: "Punjab", notice: "No", agreement: "Receipts only" }, null);
+  check("owner evacuate full flow cites tenancy", r2.stage === "answer" && !!r2.answer && r2.answer.citations.some(c => c.entry_id.startsWith("tenancy-")));
+}
+check("misspelled tankhwaa retrieves wages", retrieve("meri tankhwaa nahi mili", 1)[0].entry.id.startsWith("wages-"));
+check("misspelled girftari/zamanaat retrieves bail", retrieve("girftari ke baad zamanaat kaise milegi", 1)[0].entry.id.includes("496"));
+check("misspelled makan/kiraaya retrieves tenancy", retrieve("makan ka kiraaya barha diya", 1)[0].entry.id.startsWith("tenancy-"));
+check("misspelled talaaq retrieves talaq entry", retrieve("talaaq ka notice bhejna hai", 1)[0].entry.id === "mflo-s7-talaq");
+// fuzzy-only misspellings (absent from SYNONYMS) still retrieve via edit distance
+check("fuzzy salery retrieves wages", retrieve("salery nahi mili", 1)[0].entry.id.startsWith("wages-"));
+check("fuzzy harassmnt retrieves harassment", retrieve("harassmnt boss karta hai", 1)[0].entry.id.startsWith("harassment-"));
+check("fuzzy tankhwaaa retrieves wages", retrieve("meri tankhwaaa nahi mili", 1)[0].entry.id.startsWith("wages-"));
+// precision guards: exact spellings keep their previous top-1 and outscore fuzzy guesses
+check("precision guard exact wages top-1 unchanged", retrieve("Meri salary 2 mahinay se nahi mili", 1)[0].entry.id === "wages-01");
+check("precision guard exact FIR top-1 unchanged", retrieve("How do I register FIR at police station?", 1)[0].entry.id === "crpc-154-fir");
+check("fuzzy salery scores below exact salary", retrieve("salery nahi mili", 1)[0].score < retrieve("salary nahi mili", 1)[0].score);
+check("fuzzy harassmnt scores below exact harassment", retrieve("harassmnt boss karta hai", 1)[0].score < retrieve("harassment boss karta hai", 1)[0].score);
+// --- Evaluation evidence sheet run (computed, never hardcoded) ---
+const { runEvidenceEvaluation, CRITERION_KEYS } = await import("../src/lib/evaluate");
+const { EVAL_SCENARIOS } = await import("../src/lib/evalScenarios");
+const sheet = await runEvidenceEvaluation();
+check("evidence scenarios >= 10 covering MVP + constitution + out-of-scope + no-source in en/ur/roman",
+  EVAL_SCENARIOS.length >= 10 &&
+  ["unpaid-wages", "eviction", "harassment", "constitution", "out-of-scope", "no-source"].every(t => EVAL_SCENARIOS.some(s => s.topic === t)) &&
+  ["en", "ur", "roman"].every(l => EVAL_SCENARIOS.some(s => s.language === l)));
+check("evidence run totals equal scenario count", sheet.total === EVAL_SCENARIOS.length && sheet.results.length === EVAL_SCENARIOS.length);
+check("evidence criterion counts within [0,total]", CRITERION_KEYS.every(k => sheet.byCriterion[k].total === sheet.total && sheet.byCriterion[k].passed >= 0 && sheet.byCriterion[k].passed <= sheet.total));
+check("evidence overall passed equals scenarios passing all five criteria", sheet.passed === sheet.results.filter(r => CRITERION_KEYS.every(k => r.criteria[k])).length);
+check("evidence MVP scenarios pass retrieval (expected entry in top-3)", sheet.results.filter(r => ["unpaid-wages", "eviction", "harassment"].includes(r.scenario.topic)).every(r => r.criteria.retrieval));
+check("evidence corpus counts computed from ALL_ENTRIES", sheet.corpus.total === ALL_ENTRIES.length && sheet.corpus.verified + sheet.corpus.pending === sheet.corpus.total && sheet.corpus.verified === ALL_ENTRIES.filter(e => e.verification_status === "verified_source_checked").length);
+check("evidence out-of-scope + no-source scenarios pass safe referral", sheet.results.filter(r => r.scenario.expectedBehavior).every(r => r.criteria.safe && r.criteria.answer));
+// --- Offline PWA-lite ---
+const { shouldRegisterSW } = await import("../src/lib/pwa");
+check("SW guard: prod https registers", shouldRegisterSW("https:", true) === true && shouldRegisterSW("http:", true) === true);
+check("SW guard: file:// never registers (standalone)", shouldRegisterSW("file:", true) === false);
+check("SW guard: dev build never registers", shouldRegisterSW("https:", false) === false);
+check("SW guard: no serviceWorker support never registers", shouldRegisterSW("https:", true, false) === false);
+const { readFileSync, existsSync } = await import("node:fs");
+check("PWA public assets exist (sw.js, manifest, icons)", existsSync("public/sw.js") && existsSync("public/manifest.webmanifest") && existsSync("public/icons/icon-192.png") && existsSync("public/icons/icon-512.png"));
+const manifest = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8"));
+check("manifest name/display/start_url/scope/theme + 192/512 icons", manifest.name === "AdlAI — Apna Haq, Apni Zabaan Mein" && manifest.short_name === "AdlAI" && manifest.display === "standalone" && manifest.start_url === "." && manifest.scope === "." && manifest.theme_color === "#1E4D3A" && manifest.icons.some((i: any) => i.sizes === "192x192") && manifest.icons.some((i: any) => i.sizes === "512x512"));
+const swText = readFileSync("public/sw.js", "utf8");
+check("sw.js versioned cache + offline navigation fallback + old-cache cleanup", /adlai-v\d+/.test(swText) && swText.includes("navigate") && swText.includes("caches.delete"));
 console.log(`\nTOTAL: ${passed}/${total} passed`);
 if (passed !== total) process.exit(1);

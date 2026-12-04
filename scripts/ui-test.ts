@@ -335,6 +335,134 @@ await click(byText("button", "اردو"));
 await click(all("nav a").find((a: any) => a.textContent.trim() === "لغت"));
 check("RTL holds on Glossary page in Urdu", has("Legal glossary") && document.documentElement.dir === "rtl");
 
+// ============ guided demo mode ============
+w.localStorage.clear(); w.localStorage.setItem("adlai-consent", "yes"); w.localStorage.setItem("adlai-lang", "en");
+await render("/");
+check("demo: Start demo button present", Boolean(byText("button", "Start demo")));
+await click(byText("button", "Start demo"));
+check("demo: step 1 shows indicator + Describe caption + salary question loaded", has("Step 1 of 5") && has("the problem is written in your own words") && (container.querySelector("#q") as any)?.value.includes("not paid my salary"));
+check("demo: Back disabled on step 1, Next/Exit present", (byText("button", "Back") as any)?.disabled === true && Boolean(byText("button", "Next")) && Boolean(byText("button", "Exit demo")));
+await click(byText("button", "Next"));
+await waitFor(() => has("Analyse — a few quick questions"), "demo clarify");
+const punjabBtn = all("button").find((b: any) => b.textContent.trim() === "Punjab");
+check("demo: step 2 auto-selects Punjab/Some/2 months", has("Step 2 of 5") && punjabBtn?.getAttribute("aria-pressed") === "true" && (byText("button", "Get cited answer") as any)?.disabled === false);
+await click(byText("button", "Next"));
+await waitFor(() => has("Cited provisions"), "demo answer");
+check("demo: step 3 reaches cited answer (Payment of Wages Act 1936)", has("Step 3 of 5") && has("Payment of Wages"));
+await click(byText("button", "Next"));
+check("demo: step 4 shows guide + documents caption", has("Step 4 of 5") && has("Guide — next steps") && has("Documents checklist"));
+await click(byText("button", "Next"));
+check("demo: step 5 end card links Constitution Art 25 + Judiciary", has("Step 5 of 5") && Boolean(byText("a", "Constitution — Article 25")) && Boolean(byText("a", "Judiciary router")) && Boolean(byText("button", "Finish")));
+await click(byText("button", "Back"));
+check("demo: Back returns to step 4", has("Step 4 of 5"));
+await click(byText("button", "Next"));
+await click(byText("button", "Finish"));
+check("demo: Finish exits overlay, answer stays visible", !has("Step 5 of 5") && !has("Guided demo") && has("Cited provisions") && (byText("button", "Start demo") as any)?.disabled === false);
+await click(byText("button", "New question"));
+await setValue(container.querySelector("#q"), "My employer has not paid my salary for two months. What can I do?");
+await click(byText("button", "Ask AdlAI"));
+await waitFor(() => has("Analyse — a few quick questions"), "manual ask after demo");
+check("demo: manual Ask works after exit", has("In which province is your workplace?"));
+await render("/");
+await click(byText("button", "Start demo"));
+check("demo: restarts at step 1", has("Step 1 of 5"));
+await act(async () => { w.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+await flush();
+check("demo: Esc exits", !has("Guided demo") && !has("Step 1 of 5"));
+await click(byText("button", "Start demo"));
+await click(byText("button", "Roman Urdu"));
+check("demo: language switch exits demo", !has("Guided demo") && navText().includes("Poochhen"));
+w.localStorage.setItem("adlai-lang", "en");
+
+// ============ why this law? ============
+await render("/");
+await click(byText("button", "Unpaid wages (English)"));
+await waitFor(() => has("Analyse — a few quick questions"), "why clarify");
+await completeWagesClarify(["Punjab", "Some", "2 months"]);
+const whyBtn = byText("button", "Why this law?");
+check("why: toggle present, collapsed by default", Boolean(whyBtn) && whyBtn.getAttribute("aria-expanded") === "false" && !has("Matched terms from your question"));
+await click(whyBtn);
+check("why: expand shows matched terms + Punjab logic + verification", whyBtn.getAttribute("aria-expanded") === "true" && has("Matched terms from your question") && has("Selected for unpaid wages in Punjab") && has("Verification:") && has("Source:"));
+check("why: matched term chips visible (wages/salary)", /wages|salary/.test(text()));
+await click(whyBtn);
+check("why: toggle collapses again", whyBtn.getAttribute("aria-expanded") === "false" && !has("Matched terms from your question"));
+
+// ============ report an issue -> review queue ============
+check("report: button on answer view", Boolean(byText("button", "Report an issue with this answer")));
+await click(byText("button", "Report an issue with this answer"));
+const reasonSel = container.querySelector("select[aria-label='Reason']");
+check("report: form opens with reason select + local-only note", Boolean(reasonSel) && has("Issues are stored only in this browser."));
+await setValue(reasonSel, "translation");
+await setValue(container.querySelector("textarea[aria-label='Note (optional)']"), "Urdu wording unclear");
+await click(byText("button", "Submit report"));
+const queue1 = JSON.parse(w.localStorage.getItem("adlai-issue-queue") || "[]");
+check("report: queue has 1 record with correct fields", queue1.length === 1 && queue1[0].reason === "translation" && queue1[0].language === "en" && queue1[0].citation_entry_ids.includes("wages-01") && /salary/.test(queue1[0].question) && queue1[0].note === "Urdu wording unclear" && Boolean(queue1[0].id) && Boolean(queue1[0].timestamp));
+check("report: confirmation + honest local note shown", has("added to the review queue") && has("Issues are stored only in this browser."));
+await render("/review");
+check("review: issue queue lists the report", has("Issue queue (reported answers)") && has("Translation problem") && /salary/.test(text()));
+await click(byText("button", "Resolve / remove"));
+const queue2 = JSON.parse(w.localStorage.getItem("adlai-issue-queue") || "[]");
+check("review: Resolve removes + persists, empty state shows", queue2.length === 0 && has("No reported issues in this browser yet."));
+w.localStorage.setItem("adlai-issue-queue", JSON.stringify([{ id: "seed-1", timestamp: "2026-12-04T10:00:00.000Z", question: "Seeded salary question?", language: "roman", citation_entry_ids: ["wages-01"], reason: "wrong-law", note: "check section" }]));
+await render("/review");
+blobs.length = 0; downloads.length = 0;
+await click(byText("button", "Export Hamna checklist"));
+const mdText = blobs.length ? await blobs[blobs.length - 1].text() : "";
+check("review: Hamna checklist .md has pending entries (incl. tenancy-04), issues, summary", mdText.includes("tenancy-04") && mdText.includes("Seeded salary question?") && /Evaluation summary: \d+ corpus entries — \d+ verified/.test(mdText) && downloads.some(d => d.download === "adlai-hamna-checklist.md"));
+// queue cap at 50
+const fifty = Array.from({ length: 50 }, (_, i) => ({ id: `seed-${i}`, timestamp: "2026-12-04T10:00:00.000Z", question: `Seed ${i}?`, language: "en", citation_entry_ids: [], reason: "other", note: "" }));
+w.localStorage.setItem("adlai-issue-queue", JSON.stringify(fifty));
+await render("/");
+await click(byText("button", "Unpaid wages (English)"));
+await waitFor(() => has("Analyse — a few quick questions"), "cap clarify");
+await completeWagesClarify(["Punjab", "Some", "2 months"]);
+await click(byText("button", "Report an issue with this answer"));
+await click(byText("button", "Submit report"));
+const capped = JSON.parse(w.localStorage.getItem("adlai-issue-queue") || "[]");
+check("report: queue capped at 50 (oldest dropped)", capped.length === 50 && !capped.some((i: any) => i.id === "seed-0") && /salary/.test(capped[capped.length - 1].question));
+// corrupted queue JSON must not crash Home or Review
+w.localStorage.setItem("adlai-issue-queue", "{broken json");
+await render("/review");
+check("corrupted issue queue does not crash Review (empty state)", has("Legal review") && has("No reported issues in this browser yet."));
+await render("/");
+check("corrupted issue queue does not crash Home", has("AdlAI in action"));
+await click(byText("button", "Unpaid wages (English)"));
+await waitFor(() => has("Analyse — a few quick questions"), "corrupt-repair clarify");
+await completeWagesClarify(["Punjab", "Some", "2 months"]);
+await click(byText("button", "Report an issue with this answer"));
+await click(byText("button", "Submit report"));
+const repaired = JSON.parse(w.localStorage.getItem("adlai-issue-queue") || "[]");
+check("corrupted queue repaired on next report (1 valid record)", repaired.length === 1 && repaired[0].reason === "wrong-law");
+
+// ============ citizen handout + QR (Feature 2) ============
+w.localStorage.clear(); w.localStorage.setItem("adlai-consent", "yes"); w.localStorage.setItem("adlai-lang", "en");
+await render("/");
+await click(byText("button", "Unpaid wages (English)"));
+await waitFor(() => has("Analyse — a few quick questions"), "handout clarify");
+await completeWagesClarify(["Punjab", "Some", "2 months"]);
+await waitFor(() => Boolean(container.querySelector(".handout img.qr-img")), "handout QR img");
+const handout = container.querySelector(".handout");
+const qrImg = handout?.querySelector("img.qr-img") as any;
+check("handout: section exists after answer with question + tagline + URL", Boolean(handout) && handout.textContent.includes("My employer has not paid my salary") && handout.textContent.includes("Apna Haq, Apni Zabaan Mein") && handout.textContent.includes("https://thytalha.github.io/Adl-AI/"));
+check("handout: cites act name + section + official source, steps + documents + disclaimer", handout.textContent.includes("Payment of Wages Act") && /Section 5/.test(handout.textContent) && handout.textContent.includes("Official source:") && handout.querySelectorAll(".handout-steps li").length > 0 && handout.querySelectorAll(".handout-docs li").length > 0 && /legal information/i.test(handout.textContent));
+check("handout: QR img renders as data:image with localized alt", Boolean(qrImg) && String(qrImg.getAttribute("src")).startsWith("data:image") && qrImg.getAttribute("alt") === "QR code linking to AdlAI");
+
+// ============ evaluation evidence sheet (Feature 3) ============
+await render("/review");
+check("eval sheet: section + Run evaluation button present, no sheet yet", has("Evaluation evidence") && Boolean(byText("button", "Run evaluation")) && !container.querySelector(".eval-sheet"));
+await click(byText("button", "Run evaluation"));
+await waitFor(() => Boolean(container.querySelector(".eval-sheet")), "eval sheet renders", 15000);
+const sheetEl = container.querySelector(".eval-sheet");
+const critRows = sheetEl ? sheetEl.querySelectorAll("table[aria-label='Criterion'] tbody tr").length : 0;
+const scenRows = sheetEl ? sheetEl.querySelectorAll("table[aria-label='Scenario'] tbody tr").length : 0;
+check("eval sheet: renders 5 criteria rows + overall row", critRows === 6 && sheetEl.textContent.includes("Retrieval accuracy") && sheetEl.textContent.includes("Safe referral"));
+check("eval sheet: scenario rows count matches scenario set (14) with pass/fail", scenRows === 14 && /Pass|Fail/.test(sheetEl.textContent));
+check("eval sheet: header, timestamp, computed corpus counts + disclaimer", sheetEl.textContent.includes("AdlAI evaluation evidence sheet") && /Corpus: \d+ entries — \d+ verified \(source-checked\), \d+ pending/.test(sheetEl.textContent) && /legal information/i.test(sheetEl.textContent));
+printCalls = 0;
+await click(byText("button", "Print evaluation sheet"));
+check("eval sheet: Print evaluation sheet calls window.print", printCalls === 1);
+check("eval sheet: issue queue + corpus table still present on screen", has("Issue queue (reported answers)") && has("Corpus verification table"));
+
 // ============ hash deep link ============
 w.localStorage.setItem("adlai-lang", "en");
 w.location.hash = "#/laws";
